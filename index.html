@@ -1,0 +1,2019 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>영암 대탈출: 월출산의 사라진 기(氣) - 하드모드 10단계</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Tone.js CDN (효과음 합성용) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+  <!-- Google Fonts: Noto Sans KR & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet" />
+
+  <style>
+    /* 기본 폰트 및 월출산 밤하늘 테마 */
+    body {
+      font-family: 'Noto Sans KR', 'Inter', sans-serif;
+      background: radial-gradient(circle at top, #132a2e 0%, #0f172a 60%, #020617 100%);
+      color: #f1f5f9;
+      min-height: 100vh;
+      overflow-x: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* 파노라마 뷰포트 드래그 커서 */
+    #scene-viewport {
+      cursor: grab;
+      touch-action: pan-y;
+    }
+    #scene-viewport.dragging {
+      cursor: grabbing;
+    }
+
+    /* 핫스팟: 하드모드이므로 반짝임 제거, 마우스 오버 시에만 은은하게 반응 */
+    .hotspot {
+      cursor: pointer;
+      transition: filter 0.18s ease;
+    }
+    .hotspot:hover {
+      filter: brightness(1.16) drop-shadow(0 0 6px rgba(52, 211, 153, 0.35));
+    }
+
+    /* UV 손전등 활성화 필터 */
+    .uv-active #scene-track {
+      filter: hue-rotate(-14deg) contrast(1.08);
+    }
+
+    /* 입체 게임 버튼 */
+    .game-btn {
+      transition: all 0.15s ease;
+      box-shadow: 0 4px 0 rgba(0, 0, 0, 0.38);
+    }
+    .game-btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+      filter: brightness(1.08);
+    }
+    .game-btn:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 rgba(0, 0, 0, 0.38);
+    }
+
+    /* 모달 팝업 & 오답 흔들림 애니메이션 */
+    @keyframes modalPop {
+      0% { opacity: 0; transform: scale(0.93) translateY(8px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .modal-pop {
+      animation: modalPop 0.2s ease-out forwards;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-8px); }
+      40%, 80% { transform: translateX(8px); }
+    }
+    .shake {
+      animation: shake 0.35s ease-in-out;
+    }
+
+    /* 커스텀 스크롤바 */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.6); }
+    ::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.6); border-radius: 9999px; }
+  </style>
+</head>
+<body class="flex flex-col items-center justify-center p-2 sm:p-4">
+
+  <!-- ==================== 1. 인트로(시작) 화면 ==================== -->
+  <section id="intro-screen" class="w-full max-w-3xl bg-slate-900/90 border border-emerald-500/30 rounded-3xl shadow-2xl p-6 sm:p-10 text-center backdrop-blur-md">
+    <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-xs sm:text-sm font-bold mb-4">
+      <span>🏔️</span>
+      <span>전남 영암 관광명소 방탈출 · 하드모드 10단계</span>
+    </div>
+
+    <h1 class="text-3xl sm:text-5xl font-black tracking-tight text-white mb-3 leading-tight">
+      영암 대탈출<br />
+      <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-300 via-teal-300 to-amber-300">월출산의 사라진 기(氣)</span>
+    </h1>
+
+    <p class="text-slate-300 text-sm sm:text-base max-w-xl mx-auto leading-relaxed mb-6">
+      호남의 소금강 <strong class="text-emerald-300">월출산 구름다리</strong>에 짙은 안개가 드리워지며,<br />
+      영암 전역이 신비한 시간의 결계 속에 갇혀 버렸다.<br />
+      <span class="text-amber-300 font-semibold">영암의 대표 관광명소 10곳</span>을 좌우로 드래그해 숨겨진 단서를 찾아내고,<br />
+      최종 목적지 <span class="text-sky-300 font-semibold">월출산 천황봉</span>의 봉인을 풀어 영암을 탈출하라!
+    </p>
+
+    <!-- 10개 영암 관광명소 미리보기 -->
+    <div class="flex flex-wrap justify-center gap-1.5 mb-7 text-xs">
+      <span class="px-2.5 py-1 rounded-xl bg-slate-800 border border-slate-700 text-slate-300">🌉 구름다리</span>
+      <span class="px-2.5 py-1 rounded-xl bg-slate-800 border border-slate-700 text-slate-300">🌸 왕인유적지</span>
+      <span class="px-2.5 py-1 rounded-xl bg-slate-800 border border-slate-700 text-slate-300">🏯 도갑사</span>
+      <span class="px-2.5 py-1 rounded-xl bg-slate-800 border border-slate-700 text-slate-300">🏘️ 구림마을</span>
+      <span class="px-2.5 py-1 rounded-xl bg-slate-800 border border-slate-700 text-slate-300">🏺 도기박물관</span>
+      <span class="px-2.5 py-1 rounded-xl bg-slate-800 border border-slate-700 text-slate-300">🎵 기찬랜드</span>
+      <span class="px-2.5 py-1 rounded-xl bg-slate-800 border border-slate-700 text-slate-300">🎤 트로트센터</span>
+      <span class="px-2.5 py-1 rounded-xl bg-slate-800 border border-slate-700 text-amber-300">🐙 독천낙지거리</span>
+      <span class="px-2.5 py-1 rounded-xl bg-slate-800 border border-slate-700 text-slate-300">🏎️ F1경주장</span>
+      <span class="px-2.5 py-1 rounded-xl bg-slate-800 border border-slate-700 text-emerald-300">⛰️ 천황봉</span>
+    </div>
+
+    <!-- 하드모드 규칙 안내 -->
+    <div class="bg-slate-950/75 border border-slate-700/80 rounded-2xl p-4 mb-6 text-left text-xs sm:text-sm text-slate-300 space-y-1.5 max-w-xl mx-auto">
+      <div class="font-bold text-amber-300 mb-1">⚠️ 하드모드 탐험 수칙</div>
+      <div>• 반짝이는 힌트 표시가 없습니다. <strong>화면을 마우스(손가락)로 좌우 드래그</strong>해 숨겨진 물건을 직접 찾아 클릭하세요.</div>
+      <div>• 힌트는 게임 전체에서 <strong>딱 2번만</strong> 사용할 수 있으며, 정답을 노골적으로 알려주지 않습니다.</div>
+      <div>• 유적지에서 찾은 <strong>UV 손전등</strong>을 상단 버튼으로 켜면 보이지 않던 고대 문양이 드러납니다.</div>
+    </div>
+
+    <!-- 도전자 이름 입력 -->
+    <div class="max-w-xs mx-auto mb-6">
+      <label for="player-name-input" class="block text-xs text-slate-400 mb-1.5 text-left">탐험가 이름</label>
+      <input
+        id="player-name-input"
+        type="text"
+        maxlength="14"
+        placeholder="예: 월출산 명탐정"
+        class="w-full px-4 py-3 rounded-xl bg-slate-950/80 border border-slate-600 text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400 focus:ring-2 focus:ring-emerald-400/30 text-sm"
+      />
+    </div>
+
+    <button
+      id="start-game-btn"
+      class="game-btn w-full sm:w-auto px-10 py-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-400 text-slate-950 font-extrabold text-lg tracking-wide cursor-pointer"
+    >
+      🧭 영암 대탈출 시작하기
+    </button>
+  </section>
+
+  <!-- ==================== 2. 메인 게임 화면 ==================== -->
+  <main id="game-screen" class="hidden w-full max-w-5xl flex flex-col gap-3">
+
+    <!-- 상단 HUD 바 -->
+    <header class="flex flex-wrap items-center justify-between gap-2 bg-slate-900/90 border border-slate-700/80 rounded-2xl px-4 py-3 shadow-lg backdrop-blur-md">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center text-xl" id="hud-room-icon">🌉</div>
+        <div>
+          <div class="text-[11px] text-slate-400 font-medium">현재 영암 명소</div>
+          <h2 id="hud-room-name" class="text-base sm:text-lg font-bold text-white leading-tight">월출산 구름다리</h2>
+        </div>
+      </div>
+
+      <!-- 중앙 타이머 & 진행도 -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <div class="px-3 py-1.5 rounded-xl bg-slate-950/80 border border-slate-700 flex items-center gap-1.5">
+          <span class="text-amber-400 text-sm">⏱️</span>
+          <span id="hud-timer" class="font-mono font-bold text-sm sm:text-base text-amber-300">00:00</span>
+        </div>
+        <div class="px-3 py-1.5 rounded-xl bg-slate-950/80 border border-slate-700 flex items-center gap-1.5 text-xs sm:text-sm">
+          <span class="text-emerald-400">🚩</span>
+          <span id="hud-progress" class="font-bold text-slate-200">0 / 10</span>
+        </div>
+      </div>
+
+      <!-- 우측 컨트롤 -->
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <button id="btn-uv-toggle" class="hidden game-btn px-3 py-2 rounded-xl bg-purple-700 hover:bg-purple-600 text-white text-xs sm:text-sm font-bold flex items-center gap-1" title="자외선 손전등 켜기/끄기">
+          <span>🔦</span> <span id="uv-btn-label">UV 꺼짐</span>
+        </button>
+        <button id="btn-hint" class="game-btn px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-bold flex items-center gap-1">
+          <span>💡</span> <span id="hint-btn-label">힌트 (2/2)</span>
+        </button>
+        <button id="btn-sound" class="game-btn px-2.5 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-white text-xs sm:text-sm font-bold" title="효과음 켜기/끄기">
+          🔊
+        </button>
+        <button id="btn-reset" class="game-btn px-2.5 py-2 rounded-xl bg-rose-700/80 hover:bg-rose-600 text-white text-xs sm:text-sm font-bold" title="처음부터 다시하기">
+          🔄
+        </button>
+      </div>
+    </header>
+
+    <!-- 중앙 인터랙티브 파노라마 씬 -->
+    <div id="scene-wrapper" class="relative w-full bg-slate-950 border-2 border-slate-700/90 rounded-3xl overflow-hidden shadow-2xl">
+      <div id="scene-viewport" class="w-full h-[270px] sm:h-[380px] md:h-[430px] relative overflow-hidden">
+        <div id="scene-track" class="h-full will-change-transform select-none" style="width: 190%; min-width: 1150px;">
+          <!-- JS로 현재 영암 명소 SVG 렌더링 -->
+        </div>
+        <!-- UV 활성화 오버레이 -->
+        <div id="uv-overlay" class="pointer-events-none hidden absolute inset-0 bg-purple-900/20 mix-blend-screen border-4 border-purple-500/40 rounded-3xl z-10"></div>
+      </div>
+
+      <!-- 좌/우 이동 보조 화살표 버튼 -->
+      <button id="cam-left-btn" class="absolute left-2 top-1/2 -translate-y-1/2 z-20 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-slate-900/80 hover:bg-slate-800 border border-slate-600 text-white flex items-center justify-center shadow-lg text-lg" title="왼쪽으로 둘러보기 (←)">
+        ◀
+      </button>
+      <button id="cam-right-btn" class="absolute right-2 top-1/2 -translate-y-1/2 z-20 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-slate-900/80 hover:bg-slate-800 border border-slate-600 text-white flex items-center justify-center shadow-lg text-lg" title="오른쪽으로 둘러보기 (→)">
+        ▶
+      </button>
+
+      <!-- 하단 카메라 위치 표시 바 -->
+      <div class="pointer-events-none absolute bottom-2.5 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center gap-1 bg-slate-950/75 px-3 py-1.5 rounded-full border border-slate-700/80 backdrop-blur-sm">
+        <span class="text-[10px] sm:text-[11px] text-slate-300 font-medium">↔ 화면을 드래그하거나 방향키로 명소를 둘러보세요</span>
+        <div class="w-32 h-1.5 bg-slate-800 rounded-full overflow-hidden">
+          <div id="cam-indicator" class="h-full w-1/2 bg-emerald-400 rounded-full transition-transform duration-75"></div>
+        </div>
+      </div>
+
+      <!-- 토스트 알림 -->
+      <div id="toast-banner" class="pointer-events-none opacity-0 transition-opacity duration-300 absolute top-3 left-1/2 -translate-x-1/2 px-4 py-2 rounded-full bg-emerald-400 text-slate-950 font-bold text-xs sm:text-sm shadow-xl flex items-center gap-2 z-30 whitespace-nowrap">
+        <span>✨</span>
+        <span id="toast-text">아이템을 획득했습니다!</span>
+      </div>
+    </div>
+
+    <!-- 상황 로그 박스 -->
+    <div class="bg-slate-900/90 border border-slate-700/80 rounded-2xl px-4 py-3 shadow-md flex items-start gap-3">
+      <div class="text-xl mt-0.5 shrink-0" id="log-icon">💬</div>
+      <div class="flex-1 min-w-0">
+        <div class="text-xs font-bold text-emerald-400 mb-0.5" id="log-speaker">탐험 기록</div>
+        <p id="log-message" class="text-sm sm:text-base text-slate-200 leading-relaxed">
+          안개 낀 월출산 구름다리 위다. 화면을 좌우로 드래그해 숨겨진 단서를 찾아보자.
+        </p>
+      </div>
+    </div>
+
+    <!-- 하단: 인벤토리 & 영암 10대 명소 지도 -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-3">
+      <!-- 인벤토리 -->
+      <div class="lg:col-span-5 bg-slate-900/90 border border-slate-700/80 rounded-2xl p-3.5 shadow-md">
+        <div class="flex items-center justify-between mb-2">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+            <span>🎒</span> <span>탐험 가방 (통행패 · 도구 · 석판 조각)</span>
+          </h3>
+          <span class="text-[11px] text-slate-500">클릭해 자세히 보기</span>
+        </div>
+        <div id="inventory-list" class="flex flex-wrap gap-1.5 min-h-[44px] items-center">
+          <span class="text-xs text-slate-500 italic">아직 획득한 아이템이 없습니다.</span>
+        </div>
+      </div>
+
+      <!-- 영암군 10대 명소 이동 지도 -->
+      <div class="lg:col-span-7 bg-slate-900/90 border border-slate-700/80 rounded-2xl p-3.5 shadow-md">
+        <div class="flex items-center justify-between mb-2">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+            <span>🗺️</span> <span>영암 관광명소 이동 지도 (10곳)</span>
+          </h3>
+          <span class="text-[11px] text-slate-500">통행패를 얻으면 다음 명소 개방</span>
+        </div>
+        <div id="room-nav-list" class="grid grid-cols-5 gap-1.5">
+          <!-- JS로 10개 명소 버튼 생성 -->
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ==================== 3. 탈출 성공 엔딩 화면 ==================== -->
+  <section id="ending-screen" class="hidden w-full max-w-2xl bg-slate-900/95 border-2 border-emerald-400/60 rounded-3xl shadow-2xl p-6 sm:p-10 text-center backdrop-blur-md modal-pop">
+    <div class="text-6xl mb-3">🌄</div>
+    <div class="inline-block px-4 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-xs font-bold mb-3">
+      YEONGAM HARD MODE CLEAR!
+    </div>
+    <h2 class="text-3xl sm:text-4xl font-black text-white mb-2">영암 대탈출 성공!</h2>
+    <p class="text-slate-300 text-sm sm:text-base leading-relaxed mb-6">
+      월출산 구름다리부터 왕인박사유적지, 도갑사, 구림마을, 도기박물관, 기찬랜드, 트로트센터, 독천 낙지거리, F1 경주장을 거쳐
+      <strong class="text-emerald-300">월출산 천황봉(809m)</strong>의 봉인을 완벽하게 해제했다!<br />
+      안개가 걷히며 눈부신 아침 햇살이 영암 들판 위로 쏟아져 내린다.<br />
+      <span class="text-amber-200 italic">"영암의 역사와 맛, 그리고 월출산의 기(氣)를 모두 정복한 진정한 영암 마스터!"</span>
+    </p>
+
+    <div class="bg-slate-950/90 border border-slate-700 rounded-2xl p-5 mb-6 grid grid-cols-3 gap-3">
+      <div>
+        <div class="text-xs text-slate-400 mb-1">탐험가</div>
+        <div id="end-player-name" class="font-bold text-sm sm:text-base text-white truncate">영암 탐험가</div>
+      </div>
+      <div>
+        <div class="text-xs text-slate-400 mb-1">클리어 시간</div>
+        <div id="end-clear-time" class="font-mono font-extrabold text-base sm:text-lg text-amber-400">00:00</div>
+      </div>
+      <div>
+        <div class="text-xs text-slate-400 mb-1">최종 등급</div>
+        <div id="end-rank" class="font-black text-base sm:text-lg text-emerald-400">S랭크</div>
+      </div>
+    </div>
+
+    <div class="flex flex-col sm:flex-row justify-center gap-3">
+      <button id="btn-copy-result" class="game-btn px-6 py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950 font-extrabold text-sm sm:text-base">
+        📋 탈출 기록 복사해서 공유하기
+      </button>
+      <button id="btn-replay" class="game-btn px-6 py-3.5 rounded-2xl bg-slate-700 hover:bg-slate-600 text-white font-bold text-sm sm:text-base">
+        🔄 처음부터 다시 도전
+      </button>
+    </div>
+    <p id="copy-feedback" class="text-xs text-emerald-400 mt-3 h-4"></p>
+  </section>
+
+  <!-- ==================== 4. 공용 인터랙션 모달 ==================== -->
+  <div id="modal-overlay" class="hidden fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div id="modal-box" class="modal-pop w-full max-w-md bg-slate-900 border border-slate-600/90 rounded-3xl shadow-2xl overflow-hidden">
+      <div class="flex items-center justify-between px-5 py-4 bg-slate-800/80 border-b border-slate-700">
+        <div class="flex items-center gap-2">
+          <span id="modal-icon" class="text-xl">🔍</span>
+          <h3 id="modal-title" class="font-bold text-base sm:text-lg text-white">조사하기</h3>
+        </div>
+        <button id="modal-close-btn" class="w-8 h-8 rounded-full bg-slate-700 hover:bg-slate-600 text-slate-200 flex items-center justify-center font-bold">
+          ✕
+        </button>
+      </div>
+      <div id="modal-body" class="p-5 text-sm sm:text-base text-slate-200 max-h-[75vh] overflow-y-auto">
+        <!-- 동적 콘텐츠 -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 게임 로직 스크립트 ==================== -->
+  <script>
+    /*************************************************************************
+     * 1. 사운드 매니저 (Tone.js 합성 효과음)
+     *************************************************************************/
+    const SoundFX = {
+      enabled: true,
+      synth: null,
+      init() {
+        try {
+          if (!this.synth && typeof Tone !== 'undefined') {
+            this.synth = new Tone.PolySynth(Tone.Synth, {
+              oscillator: { type: 'triangle' },
+              envelope: { attack: 0.01, decay: 0.14, sustain: 0.04, release: 0.22 }
+            }).toDestination();
+            this.synth.volume.value = -10;
+          }
+        } catch (e) {}
+      },
+      playClick() {
+        if (!this.enabled) return;
+        try { this.init(); if (Tone.context.state !== 'running') Tone.start(); this.synth.triggerAttackRelease('C5', '32n'); } catch (e) {}
+      },
+      playUnlock() {
+        if (!this.enabled) return;
+        try {
+          this.init(); if (Tone.context.state !== 'running') Tone.start();
+          const now = Tone.now();
+          this.synth.triggerAttackRelease('E5', '16n', now);
+          this.synth.triggerAttackRelease('G5', '16n', now + 0.09);
+          this.synth.triggerAttackRelease('C6', '8n', now + 0.18);
+        } catch (e) {}
+      },
+      playError() {
+        if (!this.enabled) return;
+        try {
+          this.init(); if (Tone.context.state !== 'running') Tone.start();
+          const now = Tone.now();
+          this.synth.triggerAttackRelease('E3', '16n', now);
+          this.synth.triggerAttackRelease('D#3', '8n', now + 0.09);
+        } catch (e) {}
+      },
+      playVictory() {
+        if (!this.enabled) return;
+        try {
+          this.init(); if (Tone.context.state !== 'running') Tone.start();
+          const now = Tone.now();
+          ['C5', 'E5', 'G5', 'C6', 'E6'].forEach((n, i) => this.synth.triggerAttackRelease(n, '8n', now + i * 0.11));
+        } catch (e) {}
+      }
+    };
+
+    /*************************************************************************
+     * 2. 영암 10대 관광명소 & 아이템 메타데이터
+     *************************************************************************/
+    const MAX_HINTS = 2;
+
+    const ROOM_ORDER = [
+      'bridge', 'wangin', 'dogapsa', 'gurim', 'pottery',
+      'gichan', 'trot', 'food', 'kic', 'peak'
+    ];
+
+    const ROOMS_META = {
+      bridge:  { name: '월출산 구름다리', icon: '🌉', short: '구름다리' },
+      wangin:  { name: '왕인박사유적지', icon: '🌸', short: '왕인유적' },
+      dogapsa: { name: '도갑사 해탈문', icon: '🏯', short: '도갑사' },
+      gurim:   { name: '구림전통마을', icon: '🏘️', short: '구림마을' },
+      pottery: { name: '영암도기박물관', icon: '🏺', short: '도기박물' },
+      gichan:  { name: '기찬랜드 · 가야금기념관', icon: '🎵', short: '기찬랜드' },
+      trot:    { name: '한국트로트가요센터', icon: '🎤', short: '트로트관' },
+      food:    { name: '독천 낙지·미식거리', icon: '🐙', short: '독천거리' },
+      kic:     { name: '영암 국제자동차경주장', icon: '🏎️', short: 'F1경주장' },
+      peak:    { name: '월출산 천황봉 정상', icon: '⛰️', short: '천황봉' }
+    };
+
+    const ITEMS_META = {
+      pass_wangin:  { name: '왕인유적지 통행패', icon: '🌸', desc: '월출산 구름다리 탐방함에서 얻은 왕인박사유적지 통행패다.' },
+      relic_1:      { name: '월출 석판 ①', icon: '🪨', desc: '첫 번째 숫자 조각: [ 0 ] — 월출산 천황봉 봉인의 첫 자리다.' },
+      uv_light:     { name: 'UV 탐지 손전등', icon: '🔦', desc: '왕인유적지 석등 뒤에서 찾은 자외선 손전등이다. 상단 [UV] 버튼을 켜고 유물을 비춰보자!' },
+      pass_dogapsa: { name: '도갑사 출입패', icon: '🏯', desc: '왕인박사 목함에서 찾은 도갑사 해탈문 출입패다.' },
+      pass_gurim:   { name: '구림마을 지도', icon: '🗺️', desc: '도갑사 공양함에서 얻은 2,200년 구림전통마을 안내 지도다.' },
+      pass_pottery: { name: '도기박물관 열쇠', icon: '🔑', desc: '구림마을 회사정 함에서 찾은 영암도기박물관 열쇠다.' },
+      pass_gichan:  { name: '기찬랜드 입장권', icon: '🎫', desc: '도기박물관 진열장에서 얻은 기찬랜드 & 가야금기념관 입장권이다.' },
+      relic_2:      { name: '월출 석판 ②', icon: '🪨', desc: '두 번째 숫자 조각: [ 8 ] — 도기박물관 진열장 안에서 발견했다.' },
+      pass_trot:    { name: '트로트센터 초대권', icon: '🎤', desc: '가야금 악보함에서 얻은 한국트로트가요센터 초대권이다.' },
+      relic_3:      { name: '월출 석판 ③', icon: '🪨', desc: '세 번째 숫자 조각: [ 0 ] — 가야금산조기념관에서 획득했다.' },
+      pass_food:    { name: '독천거리 식권', icon: '🐙', desc: '트로트센터에서 얻은 독천 낙지·미식거리 통행 식권이다.' },
+      relic_4:      { name: '월출 석판 ④', icon: '🪨', desc: '네 번째 숫자 조각: [ 9 ] — 한국트로트가요센터에서 찾았다.' },
+      pass_kic:     { name: 'F1 패독 패스', icon: '🏎️', desc: '독천 맛집 금고에서 얻은 영암국제자동차경주장(KIC) 패독 패스다.' },
+      fig_jam:      { name: '영암 무화과잼', icon: '🟣', desc: '독천 거리에서 서비스로 받은 달콤한 영암 특산품 무화과잼! 기운이 솟는다.' },
+      pass_peak:    { name: '천황봉 정상 열쇠', icon: '⛰️', desc: 'F1 피트 제어함에서 얻은 최종 목적지 월출산 천황봉 열쇠다.' },
+      final_scroll: { name: '천황봉 해독서', icon: '📜', desc: '지금까지 모은 월출 석판 4조각(①→②→③→④)을 순서대로 조합해 봉인을 해제하라.' }
+    };
+
+    function createInitialState() {
+      return {
+        playerName: '영암 탐험가',
+        currentRoom: 'bridge',
+        unlockedRooms: ['bridge'],
+        solvedRooms: [],
+        inventory: [],
+        uvOn: false,
+        hintsRemaining: MAX_HINTS,
+        revealedHints: {},
+        elapsedSeconds: 0,
+        timerInterval: null,
+        isPlaying: false
+      };
+    }
+
+    let gameState = createInitialState();
+
+    /*************************************************************************
+     * 3. 파노라마 카메라 컨트롤러 (마우스 드래그 · 터치 스와이프 · 키보드)
+     *************************************************************************/
+    const Camera = {
+      x: 0,
+      maxX: 0,
+      isDragging: false,
+      startX: 0,
+      startCamX: 0,
+      dragDistance: 0,
+
+      recalc() {
+        const vp = document.getElementById('scene-viewport');
+        const track = document.getElementById('scene-track');
+        if (!vp || !track) return;
+        this.maxX = Math.max(0, track.scrollWidth - vp.clientWidth);
+        this.x = Math.min(Math.max(0, this.x), this.maxX);
+        this.apply();
+      },
+
+      setX(newX, smooth = false) {
+        this.x = Math.min(Math.max(0, newX), this.maxX);
+        this.apply(smooth);
+      },
+
+      center() {
+        this.recalc();
+        this.setX(this.maxX * 0.5, false);
+      },
+
+      panBy(delta) {
+        this.setX(this.x + delta, true);
+      },
+
+      apply(smooth = false) {
+        const track = document.getElementById('scene-track');
+        const indicator = document.getElementById('cam-indicator');
+        if (!track) return;
+        track.style.transition = smooth ? 'transform 0.25s ease-out' : 'none';
+        track.style.transform = `translate3d(${-this.x}px, 0, 0)`;
+
+        if (indicator && this.maxX > 0) {
+          const ratio = this.x / this.maxX;
+          indicator.style.transform = `translateX(${ratio * 100}%)`;
+        }
+      },
+
+      initEvents() {
+        const vp = document.getElementById('scene-viewport');
+
+        const onStart = (clientX) => {
+          this.isDragging = true;
+          this.startX = clientX;
+          this.startCamX = this.x;
+          this.dragDistance = 0;
+          vp.classList.add('dragging');
+        };
+
+        const onMove = (clientX) => {
+          if (!this.isDragging) return;
+          const dx = clientX - this.startX;
+          this.dragDistance = Math.max(this.dragDistance, Math.abs(dx));
+          this.setX(this.startCamX - dx, false);
+        };
+
+        const onEnd = () => {
+          if (!this.isDragging) return;
+          this.isDragging = false;
+          vp.classList.remove('dragging');
+        };
+
+        vp.addEventListener('mousedown', (e) => onStart(e.clientX));
+        window.addEventListener('mousemove', (e) => onMove(e.clientX));
+        window.addEventListener('mouseup', onEnd);
+
+        vp.addEventListener('touchstart', (e) => {
+          if (e.touches.length === 1) onStart(e.touches[0].clientX);
+        }, { passive: true });
+        vp.addEventListener('touchmove', (e) => {
+          if (e.touches.length === 1) onMove(e.touches[0].clientX);
+        }, { passive: true });
+        vp.addEventListener('touchend', onEnd);
+
+        document.getElementById('cam-left-btn').addEventListener('click', () => {
+          SoundFX.playClick();
+          this.panBy(-260);
+        });
+        document.getElementById('cam-right-btn').addEventListener('click', () => {
+          SoundFX.playClick();
+          this.panBy(260);
+        });
+
+        window.addEventListener('keydown', (e) => {
+          if (!gameState.isPlaying) return;
+          if (!document.getElementById('modal-overlay').classList.contains('hidden')) return;
+          if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') this.panBy(-220);
+          if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') this.panBy(220);
+        });
+
+        window.addEventListener('resize', () => this.recalc());
+      }
+    };
+
+    /*************************************************************************
+     * 4. 유틸리티 함수 (타이머, 토스트, 로그, 모달, UV 토글)
+     *************************************************************************/
+    function formatTime(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, '0');
+      const s = String(sec % 60).padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function setLog(speaker, message, icon = '💬') {
+      document.getElementById('log-speaker').textContent = speaker;
+      document.getElementById('log-message').textContent = message;
+      document.getElementById('log-icon').textContent = icon;
+    }
+
+    let toastTimeout = null;
+    function showToast(text) {
+      const banner = document.getElementById('toast-banner');
+      document.getElementById('toast-text').textContent = text;
+      banner.classList.remove('opacity-0');
+      banner.classList.add('opacity-100');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        banner.classList.remove('opacity-100');
+        banner.classList.add('opacity-0');
+      }, 2800);
+    }
+
+    function addItem(itemId) {
+      if (!gameState.inventory.includes(itemId)) {
+        gameState.inventory.push(itemId);
+        if (itemId === 'uv_light') {
+          document.getElementById('btn-uv-toggle').classList.remove('hidden');
+        }
+        renderInventory();
+      }
+    }
+
+    function unlockRoom(roomId) {
+      if (!gameState.unlockedRooms.includes(roomId)) {
+        gameState.unlockedRooms.push(roomId);
+        renderRoomNav();
+      }
+    }
+
+    function markRoomSolved(roomId) {
+      if (!gameState.solvedRooms.includes(roomId)) {
+        gameState.solvedRooms.push(roomId);
+        document.getElementById('hud-progress').textContent = `${gameState.solvedRooms.length} / ${ROOM_ORDER.length}`;
+        renderRoomNav();
+      }
+    }
+
+    function openModal(title, icon, bodyHtml) {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-icon').textContent = icon;
+      document.getElementById('modal-body').innerHTML = bodyHtml;
+      document.getElementById('modal-overlay').classList.remove('hidden');
+    }
+
+    function closeModal() {
+      document.getElementById('modal-overlay').classList.add('hidden');
+    }
+
+    function toggleUV() {
+      if (!gameState.inventory.includes('uv_light')) return;
+      SoundFX.playClick();
+      gameState.uvOn = !gameState.uvOn;
+      const wrapper = document.getElementById('scene-wrapper');
+      const overlay = document.getElementById('uv-overlay');
+      const label = document.getElementById('uv-btn-label');
+      const btn = document.getElementById('btn-uv-toggle');
+
+      if (gameState.uvOn) {
+        wrapper.classList.add('uv-active');
+        overlay.classList.remove('hidden');
+        label.textContent = 'UV 켜짐';
+        btn.classList.replace('bg-purple-700', 'bg-fuchsia-600');
+        showToast('UV 손전등을 켰습니다! 고대 유물의 숨은 표식을 찾아보세요.');
+      } else {
+        wrapper.classList.remove('uv-active');
+        overlay.classList.add('hidden');
+        label.textContent = 'UV 꺼짐';
+        btn.classList.replace('bg-fuchsia-600', 'bg-purple-700');
+      }
+      renderScene(false);
+    }
+
+    /*************************************************************************
+     * 5. 영암 10대 관광명소 파노라마 SVG 렌더링 (viewBox 1600 x 520)
+     *************************************************************************/
+    function renderScene(resetCamera = true) {
+      const room = gameState.currentRoom;
+      const meta = ROOMS_META[room];
+      document.getElementById('hud-room-name').textContent = meta.name;
+      document.getElementById('hud-room-icon').textContent = meta.icon;
+
+      const track = document.getElementById('scene-track');
+      const solved = gameState.solvedRooms.includes(room);
+      let svgHtml = '';
+
+      /* ---------- 1. 월출산 구름다리 ---------- */
+      if (room === 'bridge') {
+        svgHtml = `
+          <svg viewBox="0 0 1600 520" class="w-full h-full block" preserveAspectRatio="xMidYMid slice">
+            <defs>
+              <linearGradient id="sky1" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#0f172a"/><stop offset="100%" stop-color="#1e3a5f"/>
+              </linearGradient>
+            </defs>
+            <rect width="1600" height="520" fill="url(#sky1)"/>
+            <!-- 양쪽 암봉 (매봉 & 사자봉) -->
+            <polygon points="0,520 0,140 280,190 420,520" fill="#334155"/>
+            <polygon points="1180,520 1320,160 1600,120 1600,520" fill="#334155"/>
+            <!-- 붉은 구름다리 현수교 -->
+            <path d="M 240 160 Q 800 320 1360 160" fill="none" stroke="#ef4444" stroke-width="10"/>
+            <rect x="220" y="300" width="1160" height="24" fill="#dc2626"/>
+            <line x1="250" y1="120" x2="250" y2="330" stroke="#b91c1c" stroke-width="16"/>
+            <line x1="1350" y1="120" x2="1350" y2="330" stroke="#b91c1c" stroke-width="16"/>
+            <!-- 수직 와이어 -->
+            <g stroke="#fca5a5" stroke-width="3">
+              <line x1="450" y1="215" x2="450" y2="300"/><line x1="650" y1="242" x2="650" y2="300"/>
+              <line x1="800" y1="248" x2="800" y2="300"/><line x1="950" y1="242" x2="950" y2="300"/>
+              <line x1="1150" y1="215" x2="1150" y2="300"/>
+            </g>
+
+            <!-- 좌측: 케이블 틈새에 끼인 숨은 쪽지 -->
+            <g class="hotspot" onclick="inspectObject('br_cable')">
+              <rect x="145" y="255" width="75" height="45" rx="4" fill="#475569" stroke="#94a3b8" stroke-width="3"/>
+              <rect x="165" y="242" width="36" height="20" rx="2" fill="#fef3c7" transform="rotate(-12 183 252)"/>
+              <text x="182" y="285" fill="#cbd5e1" font-size="11" text-anchor="middle">케이블 고정대</text>
+            </g>
+
+            <!-- 중앙: 월출산 구름다리 안내판 -->
+            <g class="hotspot" onclick="inspectObject('br_sign')">
+              <rect x="615" y="345" width="370" height="140" rx="10" fill="#0f172a" stroke="#f59e0b" stroke-width="5"/>
+              <text x="800" y="388" fill="#fde047" font-size="21" font-weight="bold" text-anchor="middle">🌉 월출산 구름다리 안내</text>
+              <text x="800" y="425" fill="#e2e8f0" font-size="16" text-anchor="middle">지상 높이: 120m  |  다리 길이: 52m</text>
+              <text x="800" y="458" fill="#94a3b8" font-size="14" text-anchor="middle">매봉과 사자봉을 잇는 하늘길</text>
+            </g>
+
+            <!-- 우측: 잠긴 산악 탐방함 -->
+            <g class="hotspot" onclick="inspectObject('br_box')">
+              <rect x="1365" y="270" width="180" height="190" rx="12" fill="#1e293b" stroke="#ef4444" stroke-width="6"/>
+              <text x="1455" y="325" fill="#f8fafc" font-size="16" font-weight="bold" text-anchor="middle">구름다리 탐방함</text>
+              <text x="1455" y="405" font-size="38" text-anchor="middle">${solved ? '🔓' : '🔒'}</text>
+            </g>
+          </svg>
+        `;
+      }
+
+      /* ---------- 2. 왕인박사유적지 ---------- */
+      else if (room === 'wangin') {
+        svgHtml = `
+          <svg viewBox="0 0 1600 520" class="w-full h-full block" preserveAspectRatio="xMidYMid slice">
+            <rect width="1600" height="360" fill="#1e1b4b"/>
+            <rect y="360" width="1600" height="160" fill="#312e81"/>
+            <!-- 벚꽃 나무 실루엣 -->
+            <circle cx="240" cy="140" r="110" fill="#f472b6" opacity="0.28"/>
+            <circle cx="340" cy="170" r="85" fill="#fbcfe8" opacity="0.25"/>
+            <rect x="260" y="210" width="32" height="165" fill="#57534e"/>
+
+            <!-- 좌측: 석등 (뒤편에 UV 손전등 숨김!) -->
+            <g class="hotspot" onclick="inspectObject('wg_lantern')">
+              <polygon points="105,220 155,180 205,220" fill="#64748b"/>
+              <rect x="125" y="220" width="60" height="55" fill="#475569" stroke="#cbd5e1" stroke-width="3"/>
+              <rect x="140" y="232" width="30" height="30" fill="#fef08a" opacity="0.7"/>
+              <rect x="135" y="275" width="40" height="105" fill="#64748b"/>
+              <text x="155" y="405" fill="#cbd5e1" font-size="14" font-weight="bold" text-anchor="middle">오래된 석등</text>
+            </g>
+
+            <!-- 중앙 좌: 벚나무 아래 떨어진 두루마리 -->
+            <g class="hotspot" onclick="inspectObject('wg_scroll')">
+              <rect x="330" y="345" width="120" height="36" rx="18" fill="#fef3c7" stroke="#d97706" stroke-width="4"/>
+              <text x="390" y="368" fill="#78350f" font-size="13" font-weight="bold" text-anchor="middle">천자문 두루마리</text>
+            </g>
+
+            <!-- 중앙: 왕인박사 천자문 비석 -->
+            <g class="hotspot" onclick="inspectObject('wg_tablet')">
+              <rect x="605" y="65" width="390" height="295" rx="16" fill="#475569" stroke="#94a3b8" stroke-width="7"/>
+              <text x="800" y="115" fill="#fef08a" font-size="22" font-weight="bold" text-anchor="middle">🌸 왕인박사 천자문 비석</text>
+              <text x="800" y="175" fill="#f8fafc" font-size="24" font-weight="bold" text-anchor="middle">1.천(天)  2.지(地)  3.현(玄)  4.황(黃)</text>
+              <text x="800" y="235" fill="#f8fafc" font-size="24" font-weight="bold" text-anchor="middle">5.우(宇)  6.주(宙)  7.홍(洪)  8.황(荒)</text>
+              <text x="800" y="310" fill="#cbd5e1" font-size="14" text-anchor="middle">백제에서 바다를 건너 전한 지혜</text>
+            </g>
+
+            <!-- 우측: 잠긴 백제 목함 -->
+            <g class="hotspot" onclick="inspectObject('wg_box')">
+              <rect x="1220" y="215" width="260" height="190" rx="12" fill="#78350f" stroke="#d97706" stroke-width="6"/>
+              <text x="1350" y="275" fill="#fef3c7" font-size="18" font-weight="bold" text-anchor="middle">왕인박사 지혜의 목함</text>
+              <text x="1350" y="355" font-size="40" text-anchor="middle">${solved ? '🔓' : '🔒'}</text>
+            </g>
+          </svg>
+        `;
+      }
+
+      /* ---------- 3. 도갑사 해탈문 ---------- */
+      else if (room === 'dogapsa') {
+        svgHtml = `
+          <svg viewBox="0 0 1600 520" class="w-full h-full block" preserveAspectRatio="xMidYMid slice">
+            <rect width="1600" height="365" fill="#1c1917"/>
+            <rect y="365" width="1600" height="155" fill="#292524"/>
+
+            <!-- 좌측: 범종각과 타종 공식 안내판 -->
+            <g class="hotspot" onclick="inspectObject('dg_bell')">
+              <path d="M 130 220 Q 210 130 290 220 L 300 325 L 120 325 Z" fill="#b45309" stroke="#fde68a" stroke-width="4"/>
+              <rect x="115" y="345" width="190" height="45" rx="6" fill="#44403c" stroke="#a8a29e" stroke-width="2"/>
+              <text x="210" y="373" fill="#fef3c7" font-size="15" font-weight="bold" text-anchor="middle">범종각 타종 공식</text>
+            </g>
+
+            <!-- 중앙: 국보 제50호 도갑사 해탈문 -->
+            <g class="hotspot" onclick="inspectObject('dg_gate')">
+              <polygon points="440,145 800,45 1160,145" fill="#44403c" stroke="#a8a29e" stroke-width="6"/>
+              <rect x="500" y="145" width="600" height="230" fill="#7f1d1d" stroke="#450a0a" stroke-width="6"/>
+              <rect x="650" y="165" width="300" height="72" rx="6" fill="#1c1917" stroke="#f59e0b" stroke-width="4"/>
+              <text x="800" y="210" fill="#fde047" font-size="28" font-weight="bold" text-anchor="middle">解 脫 門 (국보 50호)</text>
+              <text x="800" y="310" fill="#fecaca" font-size="16" text-anchor="middle">현판 뒷면을 자세히 조사해 보자</text>
+            </g>
+
+            <!-- 우측: 잠긴 사찰 보물함 -->
+            <g class="hotspot" onclick="inspectObject('dg_box')">
+              <rect x="1245" y="210" width="250" height="190" rx="12" fill="#292524" stroke="#f59e0b" stroke-width="6"/>
+              <text x="1370" y="270" fill="#fef3c7" font-size="18" font-weight="bold" text-anchor="middle">도갑사 사리함</text>
+              <text x="1370" y="345" font-size="40" text-anchor="middle">${solved ? '🔓' : '🔒'}</text>
+            </g>
+          </svg>
+        `;
+      }
+
+      /* ---------- 4. 구림전통마을 ---------- */
+      else if (room === 'gurim') {
+        svgHtml = `
+          <svg viewBox="0 0 1600 520" class="w-full h-full block" preserveAspectRatio="xMidYMid slice">
+            <rect width="1600" height="365" fill="#1e293b"/>
+            <rect y="365" width="1600" height="155" fill="#475569"/>
+            <!-- 한옥 돌담길 -->
+            <rect x="0" y="280" width="1600" height="90" fill="#57534e" stroke="#292524" stroke-width="4"/>
+
+            <!-- 좌측: 구림마을 돌담길 지도 -->
+            <g class="hotspot" onclick="inspectObject('gr_map')">
+              <rect x="85" y="55" width="420" height="255" rx="10" fill="#fef3c7" stroke="#92400e" stroke-width="8"/>
+              <text x="295" y="95" fill="#78350f" font-size="20" font-weight="bold" text-anchor="middle">🏘️ 2,200년 구림마을 지도</text>
+              <text x="455" y="100" fill="#dc2626" font-size="15" font-weight="bold" text-anchor="middle">N(↑)</text>
+              <circle cx="170" cy="145" r="9" fill="#15803d"/><text x="170" y="130" fill="#14532d" font-size="13" font-weight="bold" text-anchor="middle">회사정</text>
+              <circle cx="370" cy="145" r="9" fill="#b45309"/><text x="370" y="130" fill="#78350f" font-size="13" font-weight="bold" text-anchor="middle">국암사</text>
+              <circle cx="170" cy="255" r="9" fill="#1d4ed8"/><text x="170" y="282" fill="#1e3a8a" font-size="13" font-weight="bold" text-anchor="middle">상대포</text>
+              <circle cx="370" cy="255" r="9" fill="#9333ea"/><text x="370" y="282" fill="#581c87" font-size="13" font-weight="bold" text-anchor="middle">대동계사</text>
+              <circle cx="170" cy="200" r="9" fill="#dc2626"/><text x="235" y="205" fill="#991b1b" font-size="13" font-weight="bold" text-anchor="middle">돌담길 입구</text>
+            </g>
+
+            <!-- 중앙: 회사정 정자 -->
+            <g class="hotspot" onclick="inspectObject('gr_pavilion')">
+              <polygon points="590,175 810,85 1030,175" fill="#334155" stroke="#94a3b8" stroke-width="5"/>
+              <rect x="640" y="175" width="340" height="190" fill="#78350f" stroke="#451a03" stroke-width="5"/>
+              <rect x="720" y="195" width="180" height="45" rx="4" fill="#fef3c7"/>
+              <text x="810" y="225" fill="#451a03" font-size="18" font-weight="bold" text-anchor="middle">회사정 산책 기록</text>
+            </g>
+
+            <!-- 우측: 5단계 방향 자물쇠 함 -->
+            <g class="hotspot" onclick="inspectObject('gr_chest')">
+              <rect x="1185" y="145" width="300" height="250" rx="12" fill="#334155" stroke="#fbbf24" stroke-width="6"/>
+              <text x="1335" y="205" fill="#f8fafc" font-size="18" font-weight="bold" text-anchor="middle">구림마을 고문서함</text>
+              <text x="1335" y="242" fill="#94a3b8" font-size="14" text-anchor="middle">5단계 나침반 방향 자물쇠</text>
+              <text x="1335" y="330" font-size="42" text-anchor="middle">${solved ? '🔓' : '🧭'}</text>
+            </g>
+          </svg>
+        `;
+      }
+
+      /* ---------- 5. 영암도기박물관 (UV 손전등 활용!) ---------- */
+      else if (room === 'pottery') {
+        const showUV = gameState.uvOn;
+        svgHtml = `
+          <svg viewBox="0 0 1600 520" class="w-full h-full block" preserveAspectRatio="xMidYMid slice">
+            <rect width="1600" height="370" fill="#271a14"/>
+            <rect y="370" width="1600" height="150" fill="#1c1917"/>
+
+            <!-- 좌측: 구림도기 대형 항아리 (UV 켜면 숨은 4재료가 드러남!) -->
+            <g class="hotspot" onclick="inspectObject('pt_vase')">
+              <rect x="115" y="325" width="270" height="80" rx="8" fill="#44403c" stroke="#78716c" stroke-width="4"/>
+              <ellipse cx="250" cy="215" rx="105" ry="120" fill="#9a3412" stroke="#fdba74" stroke-width="4"/>
+              <rect x="205" y="78" width="90" height="32" rx="6" fill="#7c2d12" stroke="#fdba74" stroke-width="3"/>
+              ${showUV ? `
+                <rect x="155" y="128" width="190" height="170" rx="8" fill="#1e1b4b" fill-opacity="0.88"/>
+                <text x="250" y="156" fill="#f0abfc" font-size="14" font-weight="bold" text-anchor="middle">🔦 UV 유약 문양</text>
+                <text x="250" y="186" fill="#4ade80" font-size="14" font-weight="bold" text-anchor="middle">① 소나무 재 유약</text>
+                <text x="250" y="214" fill="#fbbf24" font-size="14" font-weight="bold" text-anchor="middle">② 황토 흙</text>
+                <text x="250" y="242" fill="#38bdf8" font-size="14" font-weight="bold" text-anchor="middle">③ 강물</text>
+                <text x="250" y="270" fill="#fb923c" font-size="14" font-weight="bold" text-anchor="middle">④ 참나무 장작</text>
+              ` : `
+                <text x="250" y="220" fill="#ffedd5" font-size="16" font-weight="bold" text-anchor="middle">구림도기 항아리</text>
+              `}
+            </g>
+
+            <!-- 중앙: 전통 도기 가마 & 재료 번호표 -->
+            <g class="hotspot" onclick="inspectObject('pt_kiln')">
+              <rect x="570" y="150" width="420" height="230" rx="20" fill="#44403c" stroke="#d97706" stroke-width="5"/>
+              <path d="M 650 380 Q 780 200 910 380 Z" fill="#1c1917" stroke="#f97316" stroke-width="4"/>
+              <text x="780" y="210" fill="#fde68a" font-size="19" font-weight="bold" text-anchor="middle">🔥 구림도기 가마 재료표</text>
+            </g>
+
+            <!-- 우측: 잠긴 유물 진열장 -->
+            <g class="hotspot" onclick="inspectObject('pt_case')">
+              <rect x="1175" y="110" width="300" height="290" rx="12" fill="#1e293b" stroke="#f97316" stroke-width="6"/>
+              <text x="1325" y="175" fill="#ffedd5" font-size="18" font-weight="bold" text-anchor="middle">시유 도기 특별 진열장</text>
+              <text x="1325" y="212" fill="#94a3b8" font-size="14" text-anchor="middle">재료 번호 4자리 입력</text>
+              <text x="1325" y="305" font-size="42" text-anchor="middle">${solved ? '🔓' : '🏺'}</text>
+            </g>
+          </svg>
+        `;
+      }
+
+      /* ---------- 6. 기찬랜드 & 가야금산조기념관 ---------- */
+      else if (room === 'gichan') {
+        svgHtml = `
+          <svg viewBox="0 0 1600 520" class="w-full h-full block" preserveAspectRatio="xMidYMid slice">
+            <rect width="1600" height="365" fill="#064e3b"/>
+            <rect y="365" width="1600" height="155" fill="#022c22"/>
+            <!-- 맑은 기찬랜드 계곡물 -->
+            <path d="M 0 430 Q 400 390 800 430 T 1600 430 L 1600 520 L 0 520 Z" fill="#0ea5e9" opacity="0.35"/>
+
+            <!-- 좌측: 김창조 선생의 12현 가야금 -->
+            <g class="hotspot" onclick="inspectObject('gc_gayageum')">
+              <rect x="85" y="190" width="440" height="135" rx="18" fill="#92400e" stroke="#fbbf24" stroke-width="5"/>
+              <g stroke="#fef3c7" stroke-width="2">
+                <line x1="115" y1="215" x2="495" y2="215"/><line x1="115" y1="235" x2="495" y2="235"/>
+                <line x1="115" y1="255" x2="495" y2="255"/><line x1="115" y1="275" x2="495" y2="275"/>
+                <line x1="115" y1="295" x2="495" y2="295"/>
+              </g>
+              <text x="305" y="165" fill="#fde047" font-size="18" font-weight="bold" text-anchor="middle">🎵 김창조 선생 가야금 5음계</text>
+            </g>
+
+            <!-- 중앙: 가야금 산조 악보대 -->
+            <g class="hotspot" onclick="inspectObject('gc_score')">
+              <rect x="650" y="110" width="320" height="215" rx="10" fill="#fef3c7" stroke="#78350f" stroke-width="7"/>
+              <text x="810" y="158" fill="#78350f" font-size="20" font-weight="bold" text-anchor="middle">📜 가야금 산조 악보</text>
+              <text x="810" y="215" fill="#0f172a" font-size="20" font-weight="bold" text-anchor="middle">각 → 우 → 궁 → 치</text>
+              <text x="810" y="268" fill="#dc2626" font-size="14" font-weight="bold" text-anchor="middle">※ 주의: 끝에서부터 거꾸로!</text>
+            </g>
+
+            <!-- 우측: 가야금 악보 보관함 -->
+            <g class="hotspot" onclick="inspectObject('gc_box')">
+              <rect x="1180" y="140" width="290" height="250" rx="12" fill="#1e293b" stroke="#34d399" stroke-width="6"/>
+              <text x="1325" y="200" fill="#a7f3d0" font-size="18" font-weight="bold" text-anchor="middle">산조 비법 보관함</text>
+              <text x="1325" y="305" font-size="42" text-anchor="middle">${solved ? '🔓' : '🔒'}</text>
+            </g>
+          </svg>
+        `;
+      }
+
+      /* ---------- 7. 한국트로트가요센터 ---------- */
+      else if (room === 'trot') {
+        svgHtml = `
+          <svg viewBox="0 0 1600 520" class="w-full h-full block" preserveAspectRatio="xMidYMid slice">
+            <rect width="1600" height="365" fill="#3b0764"/>
+            <rect y="365" width="1600" height="155" fill="#1e1b4b"/>
+            <!-- 무대 조명 -->
+            <polygon points="300,0 120,365 480,365" fill="#fde047" opacity="0.1"/>
+            <polygon points="1300,0 1120,365 1480,365" fill="#f472b6" opacity="0.1"/>
+
+            <!-- 좌측: 레트로 주크박스 -->
+            <g class="hotspot" onclick="inspectObject('tr_jukebox')">
+              <rect x="115" y="130" width="220" height="260" rx="80" fill="#be185d" stroke="#fbcfe8" stroke-width="6"/>
+              <rect x="155" y="210" width="140" height="80" rx="8" fill="#0f172a" stroke="#fde047" stroke-width="3"/>
+              <text x="225" y="258" fill="#fde047" font-size="16" font-weight="bold" text-anchor="middle">🎶 영암 아리랑</text>
+              <text x="225" y="340" fill="#fdf2f8" font-size="14" font-weight="bold" text-anchor="middle">주크박스 듣기</text>
+            </g>
+
+            <!-- 중앙: 하춘화 '영암 아리랑' 노래비 -->
+            <g class="hotspot" onclick="inspectObject('tr_monument')">
+              <rect x="520" y="75" width="490" height="270" rx="16" fill="#0f172a" stroke="#f472b6" stroke-width="6"/>
+              <text x="765" y="128" fill="#f9a8d4" font-size="22" font-weight="bold" text-anchor="middle">🎤 영암 아리랑 노래비</text>
+              <text x="765" y="190" fill="#ffffff" font-size="19" text-anchor="middle">"달이 뜬다 달이 뜬다"</text>
+              <text x="765" y="242" fill="#fde047" font-size="21" font-weight="bold" text-anchor="middle">"[ ① ] [ ② ]에 [ ③ ]이 뜬다"</text>
+              <text x="765" y="302" fill="#94a3b8" font-size="14" text-anchor="middle">빈칸 3곳의 노랫말을 순서대로 맞춰라!</text>
+            </g>
+
+            <!-- 우측: VIP 무대 보관함 -->
+            <g class="hotspot" onclick="inspectObject('tr_box')">
+              <rect x="1180" y="135" width="290" height="255" rx="12" fill="#1e1b4b" stroke="#f472b6" stroke-width="6"/>
+              <text x="1325" y="198" fill="#fbcfe8" font-size="18" font-weight="bold" text-anchor="middle">트로트 명예의 함</text>
+              <text x="1325" y="235" fill="#94a3b8" font-size="14" text-anchor="middle">가사 3단어 순서 선택</text>
+              <text x="1325" y="315" font-size="42" text-anchor="middle">${solved ? '🔓' : '🎤'}</text>
+            </g>
+          </svg>
+        `;
+      }
+
+      /* ---------- 8. 독천 낙지·미식거리 (영암 먹거리 퍼즐!) ---------- */
+      else if (room === 'food') {
+        svgHtml = `
+          <svg viewBox="0 0 1600 520" class="w-full h-full block" preserveAspectRatio="xMidYMid slice">
+            <rect width="1600" height="365" fill="#1e293b"/>
+            <rect y="365" width="1600" height="155" fill="#334155"/>
+
+            <!-- 좌측: 독천 맛집 메뉴판 -->
+            <g class="hotspot" onclick="inspectObject('fd_menu')">
+              <rect x="75" y="55" width="380" height="275" rx="10" fill="#fffbeb" stroke="#ea580c" stroke-width="8"/>
+              <rect x="95" y="75" width="340" height="45" rx="6" fill="#ea580c"/>
+              <text x="265" y="105" fill="#ffffff" font-size="19" font-weight="bold" text-anchor="middle">🐙 독천 낙지·한우 메뉴판</text>
+              <text x="265" y="155" fill="#1e293b" font-size="15" font-weight="bold" text-anchor="middle">독천 갈낙탕 · 낙지연포탕</text>
+              <text x="265" y="192" fill="#dc2626" font-size="16" font-weight="bold" text-anchor="middle">★ 영암 매력한우 육회 ★</text>
+              <text x="265" y="230" fill="#7e22ce" font-size="15" font-weight="bold" text-anchor="middle">영암 무화과 에이드 · 달마지쌀밥</text>
+              <text x="265" y="285" fill="#64748b" font-size="13" text-anchor="middle">클릭해서 정확한 가격 확인</text>
+            </g>
+
+            <!-- 중앙: 먹방 유튜버가 남긴 테이블 -->
+            <g class="hotspot" onclick="inspectObject('fd_table')">
+              <rect x="560" y="235" width="460" height="150" rx="12" fill="#78350f" stroke="#451a03" stroke-width="5"/>
+              <!-- 뚝배기 2개 & 접시 & 무화과 바구니 -->
+              <circle cx="650" cy="270" r="32" fill="#1c1917" stroke="#78716c" stroke-width="4"/>
+              <circle cx="730" cy="270" r="32" fill="#1c1917" stroke="#78716c" stroke-width="4"/>
+              <ellipse cx="835" cy="275" rx="45" ry="26" fill="#f8fafc" stroke="#94a3b8" stroke-width="3"/>
+              <circle cx="945" cy="275" r="30" fill="#7e22ce" stroke="#e9d5ff" stroke-width="3"/>
+              <text x="790" y="355" fill="#fef3c7" font-size="16" font-weight="bold" text-anchor="middle">먹방 테이블 & 사장님 영수증 메모</text>
+            </g>
+
+            <!-- 우측: 카운터 비밀 금고 -->
+            <g class="hotspot" onclick="inspectObject('fd_safe')">
+              <rect x="1180" y="135" width="290" height="255" rx="12" fill="#334155" stroke="#f97316" stroke-width="6"/>
+              <text x="1325" y="198" fill="#ffedd5" font-size="18" font-weight="bold" text-anchor="middle">독천 맛집 카운터 금고</text>
+              <text x="1325" y="235" fill="#94a3b8" font-size="14" text-anchor="middle">4자리 계산 암호 입력</text>
+              <text x="1325" y="315" font-size="42" text-anchor="middle">${solved ? '🔓' : '🔒'}</text>
+            </g>
+          </svg>
+        `;
+      }
+
+      /* ---------- 9. 영암국제자동차경주장 (KIC) ---------- */
+      else if (room === 'kic') {
+        svgHtml = `
+          <svg viewBox="0 0 1600 520" class="w-full h-full block" preserveAspectRatio="xMidYMid slice">
+            <rect width="1600" height="330" fill="#0f172a"/>
+            <!-- 아스팔트 서킷 & 연석 -->
+            <rect y="330" width="1600" height="190" fill="#334155"/>
+            <rect y="330" width="1600" height="16" fill="#ef4444"/>
+            <line x1="0" y1="425" x2="1600" y2="425" stroke="#f8fafc" stroke-width="5" stroke-dasharray="40 30"/>
+
+            <!-- 좌측: 드라이버 헬멧 & 변속 메모 -->
+            <g class="hotspot" onclick="inspectObject('kc_helmet')">
+              <rect x="95" y="235" width="260" height="110" rx="12" fill="#1e293b" stroke="#38bdf8" stroke-width="4"/>
+              <circle cx="165" cy="285" r="34" fill="#ef4444" stroke="#f8fafc" stroke-width="4"/>
+              <rect x="165" y="268" width="32" height="18" rx="4" fill="#0f172a"/>
+              <text x="275" y="292" fill="#e0f2fe" font-size="15" font-weight="bold" text-anchor="middle">부스터 변속 메모</text>
+            </g>
+
+            <!-- 중앙: KIC 피트 전광판 -->
+            <g class="hotspot" onclick="inspectObject('kc_monitor')">
+              <rect x="470" y="60" width="580" height="190" rx="12" fill="#020617" stroke="#ef4444" stroke-width="6"/>
+              <text x="760" y="112" fill="#facc15" font-size="22" font-family="monospace" font-weight="bold" text-anchor="middle">🏎️ F1 PIT MONITOR</text>
+              <text x="760" y="165" fill="#4ade80" font-size="22" font-family="monospace" font-weight="bold" text-anchor="middle">KOREA INTERNATIONAL</text>
+              <text x="760" y="205" fill="#4ade80" font-size="22" font-family="monospace" font-weight="bold" text-anchor="middle">CIRCUIT YEONGAM</text>
+            </g>
+
+            <!-- 우측: 피트 제어 단말기 -->
+            <g class="hotspot" onclick="inspectObject('kc_terminal')">
+              <rect x="1180" y="120" width="300" height="240" rx="14" fill="#020617" stroke="#38bdf8" stroke-width="6"/>
+              <text x="1330" y="182" fill="${solved ? '#4ade80' : '#f43f5e'}" font-family="monospace" font-size="20" font-weight="bold" text-anchor="middle">${solved ? 'RACE CLEAR' : 'PIT LOCKED'}</text>
+              <text x="1330" y="232" fill="#cbd5e1" font-size="15" text-anchor="middle">변속된 영문 4자리 입력</text>
+              <text x="1330" y="305" font-size="38" text-anchor="middle">${solved ? '🔓' : '🏁'}</text>
+            </g>
+          </svg>
+        `;
+      }
+
+      /* ---------- 10. 월출산 천황봉 정상 (최종 탈출 - 스포일러 없음!) ---------- */
+      else if (room === 'peak') {
+        svgHtml = `
+          <svg viewBox="0 0 1600 520" class="w-full h-full block" preserveAspectRatio="xMidYMid slice">
+            <defs>
+              <linearGradient id="peakSky" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#020617"/><stop offset="100%" stop-color="#0f766e"/>
+              </linearGradient>
+            </defs>
+            <rect width="1600" height="360" fill="url(#peakSky)"/>
+            <rect y="360" width="1600" height="160" fill="#334155"/>
+            <!-- 운해(구름 바다) -->
+            <ellipse cx="300" cy="360" rx="320" ry="45" fill="#e2e8f0" opacity="0.22"/>
+            <ellipse cx="1200" cy="365" rx="360" ry="50" fill="#e2e8f0" opacity="0.22"/>
+
+            <!-- 좌측: 천황봉 정상석 -->
+            <g class="hotspot" onclick="inspectObject('pk_stone')">
+              <polygon points="150,375 185,155 275,155 310,375" fill="#64748b" stroke="#cbd5e1" stroke-width="5"/>
+              <text x="230" y="215" fill="#ffffff" font-size="22" font-weight="bold" text-anchor="middle">月出山</text>
+              <text x="230" y="255" fill="#fde047" font-size="20" font-weight="bold" text-anchor="middle">천황봉</text>
+              <text x="230" y="305" fill="#e2e8f0" font-size="16" font-family="monospace" text-anchor="middle">[ ? ? ? ? ] m</text>
+            </g>
+
+            <!-- 중앙: 월출산 기(氣) 제단 -->
+            <g class="hotspot" onclick="inspectObject('pk_shrine')">
+              <rect x="615" y="200" width="350" height="165" rx="12" fill="#1e293b" stroke="#34d399" stroke-width="5"/>
+              <text x="790" y="255" fill="#6ee7b7" font-size="20" font-weight="bold" text-anchor="middle">⛰️ 월출산 기(氣)의 제단</text>
+              <text x="790" y="305" fill="#cbd5e1" font-size="15" text-anchor="middle">모은 석판 조각 4개를 확인하라</text>
+            </g>
+
+            <!-- 우측: 최종 탈출 결계 문 (숫자 힌트 완전 없음!) -->
+            <g class="hotspot" onclick="inspectObject('pk_portal')">
+              <rect x="1165" y="85" width="260" height="285" rx="130" fill="#0f172a" stroke="#34d399" stroke-width="8"/>
+              <text x="1295" y="180" fill="#6ee7b7" font-size="19" font-weight="bold" text-anchor="middle">영암 탈출 결계</text>
+              <text x="1295" y="232" fill="${solved ? '#4ade80' : '#f43f5e'}" font-family="monospace" font-size="18" font-weight="bold" text-anchor="middle">${solved ? 'OPEN' : 'SEALED'}</text>
+              <text x="1295" y="305" font-size="44" text-anchor="middle">${solved ? '🔓' : '🔐'}</text>
+            </g>
+          </svg>
+        `;
+      }
+
+      track.innerHTML = svgHtml;
+      if (resetCamera) {
+        Camera.center();
+      } else {
+        Camera.recalc();
+      }
+    }
+
+    /*************************************************************************
+     * 6. 오브젝트 조사 및 영암 10단계 하드모드 퍼즐 로직
+     *************************************************************************/
+    function inspectObject(objId) {
+      if (Camera.dragDistance > 8) return;
+      SoundFX.playClick();
+
+      switch (objId) {
+        /* ==================== 1. 월출산 구름다리 ==================== */
+        case 'br_cable':
+          setLog('케이블 고정대 쪽지', '구름다리 왼쪽 케이블 틈새에 끼어 있던 탐방함 암호 공식을 찾았다!', '📄');
+          openModal('케이블 틈새 숨은 쪽지', '📄', `
+            <div class="bg-slate-950 border border-amber-400/50 rounded-2xl p-5 text-center space-y-3">
+              <p class="text-amber-300 font-bold">구름다리 탐방함 4자리 암호 공식</p>
+              <p class="text-slate-100 leading-relaxed">
+                안내판의 숫자를 확인한 뒤,<br/>
+                <strong class="text-sky-300">(구름다리 높이 ÷ 3)</strong> 과 <strong class="text-emerald-300">(구름다리 길이 + 12)</strong> 를<br/>
+                순서대로 이어 붙여 4자리 숫자를 만들어라!
+              </p>
+            </div>
+          `);
+          break;
+
+        case 'br_sign':
+          setLog('구름다리 안내판', '높이 120m, 길이 52m라고 적혀 있다.', '🌉');
+          openModal('월출산 구름다리 제원 안내', '🌉', `
+            <div class="bg-slate-800 border border-amber-500/40 rounded-2xl p-4 space-y-2 text-center">
+              <p class="font-bold text-amber-300">호남의 명물 월출산 구름다리</p>
+              <p>• 지상 높이: <strong class="text-white">120m</strong></p>
+              <p>• 다리 길이: <strong class="text-white">52m</strong></p>
+              <p class="text-xs text-slate-400 pt-2">왼쪽 매봉 케이블 고정대 근처에 무언가 끼어 있는 것 같다...</p>
+            </div>
+          `);
+          break;
+
+        case 'br_box':
+          if (gameState.solvedRooms.includes('bridge')) {
+            setLog('구름다리 탐방함', '이미 열려 있다. 왕인유적지 통행패와 월출 석판 ①을 챙겼다.', '🔓');
+            return;
+          }
+          openTextLockModal({
+            title: '구름다리 탐방함 자물쇠',
+            prompt: '안내판 제원과 케이블 쪽지 공식을 조합한 4자리 숫자를 입력하세요.',
+            placeholder: '숫자 4자리',
+            answer: '4064',
+            isNumber: true,
+            onSuccess: () => {
+              markRoomSolved('bridge');
+              addItem('pass_wangin');
+              addItem('relic_1');
+              unlockRoom('wangin');
+              showToast('왕인유적지 통행패 & 월출 석판 ① [0] 획득!');
+              setLog('구름다리 돌파!', '[왕인유적지 통행패]와 [월출 석판 ①]을 얻었다! 지도에서 왕인박사유적지로 이동하자.', '🎉');
+              renderScene(false);
+            }
+          });
+          break;
+
+        /* ==================== 2. 왕인박사유적지 ==================== */
+        case 'wg_lantern':
+          if (!gameState.inventory.includes('uv_light')) {
+            addItem('uv_light');
+            showToast('도구 [UV 탐지 손전등] 획득! 상단 UV 버튼 활성화');
+            setLog('오래된 석등', '석등 뒤편에서 UV 탐지 손전등을 발견했다!', '🔦');
+            openModal('석등 뒤 숨겨진 도구', '🔦', `
+              <p class="text-slate-200 leading-relaxed">
+                석등 아래 이끼 사이에서 <strong class="text-purple-300">UV(자외선) 탐지 손전등</strong>을 찾았다!<br/>
+                앞으로 수상한 고대 유물을 발견하면 상단의 <strong>[UV]</strong> 버튼을 켜고 비춰 보자.
+              </p>
+            `);
+          } else {
+            setLog('오래된 석등', '이미 UV 탐지 손전등을 챙겼다.', '🏮');
+          }
+          break;
+
+        case 'wg_scroll':
+          setLog('천자문 두루마리', '비석에 적힌 천자문 8글자 중 4글자를 뽑는 규칙이 적혀 있다.', '📜');
+          openModal('벚나무 아래 두루마리', '📜', `
+            <div class="bg-amber-950/50 border border-amber-400/50 rounded-2xl p-4 space-y-2 text-center text-sm leading-relaxed">
+              <p class="text-amber-300 font-bold">지혜의 목함 암호 (한글 4글자)</p>
+              <p class="text-slate-100">
+                비석의 천자문 8글자 중<br/>
+                <strong class="text-sky-300">1번째, 2번째, 5번째, 6번째</strong> 글자의 음(한글)을<br/>
+                순서대로 이어 붙여라!
+              </p>
+            </div>
+          `);
+          break;
+
+        case 'wg_tablet':
+          setLog('천자문 비석', '1.천 2.지 3.현 4.황 / 5.우 6.주 7.홍 8.황 이라고 새겨져 있다.', '🌸');
+          openModal('왕인박사 천자문 비석', '🌸', `
+            <div class="bg-slate-800 border border-slate-600 rounded-2xl p-4 text-center space-y-2 font-bold">
+              <p class="text-pink-300 text-sm">백제 왕인박사가 전한 천자문 첫 8자</p>
+              <p class="text-lg">1.천(天) · 2.지(地) · 3.현(玄) · 4.황(黃)</p>
+              <p class="text-lg">5.우(宇) · 6.주(宙) · 7.홍(洪) · 8.황(荒)</p>
+            </div>
+          `);
+          break;
+
+        case 'wg_box':
+          if (gameState.solvedRooms.includes('wangin')) {
+            setLog('왕인박사 목함', '이미 열려 있다. 도갑사 출입패를 챙겼다.', '🔓');
+            return;
+          }
+          openTextLockModal({
+            title: '왕인박사 지혜의 목함',
+            prompt: '천자문 비석과 두루마리 규칙으로 얻은 한글 4글자를 입력하세요.',
+            placeholder: '한글 4글자',
+            answer: '천지우주',
+            onSuccess: () => {
+              markRoomSolved('wangin');
+              addItem('pass_dogapsa');
+              unlockRoom('dogapsa');
+              showToast('도갑사 출입패 획득!');
+              setLog('왕인유적지 돌파!', '목함에서 [도갑사 출입패]를 얻었다! 이제 도갑사 해탈문으로 이동하자.', '🎉');
+              renderScene(false);
+            }
+          });
+          break;
+
+        /* ==================== 3. 도갑사 해탈문 ==================== */
+        case 'dg_bell':
+          setLog('범종각 타종 공식', '해탈문의 국보 번호와 한자 획수를 이용한 계산식이 적혀 있다.', '🔔');
+          openModal('범종각 타종 공식', '🔔', `
+            <div class="bg-slate-950 border border-amber-500/50 rounded-2xl p-5 text-center space-y-3">
+              <p class="text-amber-300 font-bold">도갑사 사리함 4자리 비밀번호</p>
+              <p class="text-lg font-mono font-black text-sky-300">(국보 번호 × 30) + (해 × 탈) + 문</p>
+              <p class="text-xs text-slate-400">해탈문 현판 뒷면에서 각 한자의 값을 확인해 대입하세요.</p>
+            </div>
+          `);
+          break;
+
+        case 'dg_gate':
+          setLog('도갑사 해탈문', '국보 제50호 해탈문 현판 뒷면에 한자별 숫자가 새겨져 있다!', '🏯');
+          openModal('국보 제50호 해탈문 현판 기록', '🏯', `
+            <div class="bg-rose-950/60 border border-amber-500/40 rounded-2xl p-4 space-y-2 text-center">
+              <p class="text-amber-300 font-bold">현판 뒷면 획수 기록</p>
+              <p>• 국보 번호: <strong>50</strong></p>
+              <p>• 풀 해(解) = <strong>13</strong></p>
+              <p>• 벗을 탈(脫) = <strong>11</strong></p>
+              <p>• 문 문(門) = <strong>8</strong></p>
+            </div>
+          `);
+          break;
+
+        case 'dg_box':
+          if (gameState.solvedRooms.includes('dogapsa')) {
+            setLog('도갑사 사리함', '이미 열려 있다. 구림마을 지도를 챙겼다.', '🔓');
+            return;
+          }
+          openTextLockModal({
+            title: '도갑사 사리함 자물쇠',
+            prompt: '타종 공식에 해탈문 숫자를 대입해 구한 4자리 숫자를 입력하세요.',
+            placeholder: '숫자 4자리',
+            answer: '1651',
+            isNumber: true,
+            onSuccess: () => {
+              markRoomSolved('dogapsa');
+              addItem('pass_gurim');
+              unlockRoom('gurim');
+              showToast('구림마을 지도 획득!');
+              setLog('도갑사 돌파!', '사리함에서 [구림마을 지도]를 얻었다! 2,200년 역사의 구림전통마을로 가자.', '🎉');
+              renderScene(false);
+            }
+          });
+          break;
+
+        /* ==================== 4. 구림전통마을 ==================== */
+        case 'gr_map':
+          setLog('구림마을 지도', '돌담길 입구를 기준으로 회사정, 국암사, 대동계사, 상대포의 위치가 보인다.', '🗺️');
+          openModal('2,200년 구림전통마을 지도', '🗺️', `
+            <div class="bg-amber-950/40 border border-amber-500/40 rounded-2xl p-4 space-y-3 text-sm">
+              <p class="text-center font-bold text-amber-300">위쪽이 북(↑), 오른쪽이 동(→)</p>
+              <div class="grid grid-cols-2 gap-3 text-center bg-slate-950/80 p-4 rounded-xl">
+                <div class="p-2 rounded-lg bg-emerald-900/50 border border-emerald-500/40">🏯 회사정<br/><span class="text-[11px] text-slate-400">(북서쪽)</span></div>
+                <div class="p-2 rounded-lg bg-amber-900/50 border border-amber-500/40">⛩️ 국암사<br/><span class="text-[11px] text-slate-400">(북동쪽)</span></div>
+                <div class="p-2 rounded-lg bg-blue-900/50 border border-blue-500/40">⚓ 상대포<br/><span class="text-[11px] text-slate-400">(남서쪽)</span></div>
+                <div class="p-2 rounded-lg bg-purple-900/50 border border-purple-500/40">🏛️ 대동계사<br/><span class="text-[11px] text-slate-400">(남동쪽)</span></div>
+              </div>
+              <p class="text-center text-xs text-rose-300 font-bold">📍 출발지 [돌담길 입구]는 회사정과 상대포 사이 중앙(서쪽 라인)에 위치!</p>
+            </div>
+          `);
+          break;
+
+        case 'gr_pavilion':
+          setLog('회사정 산책 기록', '구림마을을 한 바퀴 도는 5단계 산책 경로가 적혀 있다!', '🏘️');
+          openModal('회사정 기둥 산책 메모', '🏘️', `
+            <div class="bg-slate-800 border border-amber-500/40 rounded-2xl p-4 space-y-2 text-sm">
+              <p class="font-bold text-amber-300">📌 구림전통마을 5단계 산책 순서</p>
+              <p>1. 돌담길 입구 출발 → <strong>회사정</strong></p>
+              <p>2. 회사정 → <strong>국암사</strong></p>
+              <p>3. 국암사 → <strong>대동계사</strong></p>
+              <p>4. 대동계사 → <strong>상대포</strong></p>
+              <p>5. 상대포 → <strong>돌담길 입구</strong> 복귀</p>
+              <p class="text-xs text-slate-400 pt-2">※ 각 이동 방향(↑ ↓ ← →)을 고문서함 방향 자물쇠에 입력하세요.</p>
+            </div>
+          `);
+          break;
+
+        case 'gr_chest':
+          if (gameState.solvedRooms.includes('gurim')) {
+            setLog('구림마을 고문서함', '이미 열려 있다. 도기박물관 열쇠를 챙겼다.', '🔓');
+            return;
+          }
+          openDirectionLockModal();
+          break;
+
+        /* ==================== 5. 영암도기박물관 (UV 활용!) ==================== */
+        case 'pt_vase':
+          if (!gameState.uvOn) {
+            setLog('구림도기 항아리', '표면에 투명한 특수 유약이 발려 있다. 일반 조명에서는 보이지 않으니 UV 빛을 비춰볼까?', '🏺');
+            openModal('구림도기 항아리', '🏺', `
+              <p class="text-slate-300 leading-relaxed text-sm">
+                우리나라 최초의 시유(유약) 도기인 구림도기다. 가까이 보니 특수 형광 안료로 무언가 적혀 있다.<br/>
+                <strong class="text-purple-300">상단 [UV] 버튼을 켜고</strong> 항아리를 다시 조사해 보자!
+              </p>
+            `);
+          } else {
+            setLog('UV 유약 문양', 'UV 빛을 비추자 도기를 빚는 4가지 핵심 재료 순서가 떠올랐다!', '🔦');
+            openModal('UV 빛으로 드러난 유약 문양', '🔦', `
+              <div class="bg-purple-950/90 border border-fuchsia-400/60 rounded-2xl p-5 space-y-2.5 text-center font-bold">
+                <p class="text-fuchsia-300 text-xs mb-2">진열장 4자리 비밀번호 (재료 번호 순서)</p>
+                <p class="text-emerald-300">① 소나무 재 유약</p>
+                <p class="text-amber-300">② 황토 흙</p>
+                <p class="text-sky-300">③ 강물</p>
+                <p class="text-orange-300">④ 참나무 장작</p>
+              </div>
+            `);
+          }
+          break;
+
+        case 'pt_kiln':
+          setLog('가마 재료표', '구림도기를 구울 때 쓰는 재료별 번호가 정리되어 있다.', '🔥');
+          openModal('구림도기 가마 재료 번호표', '🔥', `
+            <div class="grid grid-cols-2 gap-2 text-sm font-bold">
+              <div class="p-2.5 rounded-xl bg-slate-800 flex justify-between"><span>백자토</span><span class="text-amber-300">1번</span></div>
+              <div class="p-2.5 rounded-xl bg-slate-800 flex justify-between"><span>참나무 장작</span><span class="text-amber-300">2번</span></div>
+              <div class="p-2.5 rounded-xl bg-slate-800 flex justify-between"><span>황토 흙</span><span class="text-amber-300">3번</span></div>
+              <div class="p-2.5 rounded-xl bg-slate-800 flex justify-between"><span>소나무 재 유약</span><span class="text-amber-300">5번</span></div>
+              <div class="p-2.5 rounded-xl bg-slate-800 flex justify-between"><span>강물</span><span class="text-amber-300">8번</span></div>
+              <div class="p-2.5 rounded-xl bg-slate-800 flex justify-between"><span>소금 유약</span><span class="text-amber-300">9번</span></div>
+            </div>
+          `);
+          break;
+
+        case 'pt_case':
+          if (gameState.solvedRooms.includes('pottery')) {
+            setLog('도기 특별 진열장', '이미 열려 있다. 기찬랜드 입장권과 월출 석판 ②를 챙겼다.', '🔓');
+            return;
+          }
+          openTextLockModal({
+            title: '시유 도기 특별 진열장',
+            prompt: 'UV 문양의 재료 순서(①→②→③→④)에 맞는 번호 4자리를 입력하세요.',
+            placeholder: '숫자 4자리',
+            answer: '5382',
+            isNumber: true,
+            onSuccess: () => {
+              markRoomSolved('pottery');
+              addItem('pass_gichan');
+              addItem('relic_2');
+              unlockRoom('gichan');
+              showToast('기찬랜드 입장권 & 월출 석판 ② [8] 획득!');
+              setLog('도기박물관 돌파!', '[기찬랜드 입장권]과 [월출 석판 ②]를 얻었다! 시원한 계곡과 가야금 선율이 흐르는 기찬랜드로 가자.', '🎉');
+              renderScene(false);
+            }
+          });
+          break;
+
+        /* ==================== 6. 기찬랜드 & 가야금산조기념관 ==================== */
+        case 'gc_gayageum':
+          setLog('가야금 5음계', '김창조 선생의 가야금 산조에 쓰이는 전통 5음계(궁·상·각·치·우) 번호표다.', '🎵');
+          openModal('김창조 선생의 가야금 5음계', '🎵', `
+            <div class="bg-emerald-950/70 border border-emerald-400/50 rounded-2xl p-4 space-y-2 text-sm">
+              <p class="text-center text-amber-300 font-bold mb-2">전통 국악 5음계 숫자 대응표</p>
+              <div class="grid grid-cols-5 gap-1.5 text-center font-bold">
+                <div class="p-2 rounded-xl bg-slate-800">궁(도)<br/><span class="text-emerald-400">1</span></div>
+                <div class="p-2 rounded-xl bg-slate-800">상(레)<br/><span class="text-emerald-400">2</span></div>
+                <div class="p-2 rounded-xl bg-slate-800">각(미)<br/><span class="text-emerald-400">3</span></div>
+                <div class="p-2 rounded-xl bg-slate-800">치(솔)<br/><span class="text-emerald-400">4</span></div>
+                <div class="p-2 rounded-xl bg-slate-800">우(라)<br/><span class="text-emerald-400">5</span></div>
+              </div>
+            </div>
+          `);
+          break;
+
+        case 'gc_score':
+          setLog('가야금 산조 악보', '각 → 우 → 궁 → 치 순서로 적혀 있지만, 반드시 거꾸로(역순) 입력하라고 쓰여 있다!', '📜');
+          openModal('가야금 산조 비법 악보', '📜', `
+            <div class="bg-amber-950/40 border border-amber-400/50 rounded-2xl p-5 text-center space-y-3">
+              <p class="text-xl font-black text-amber-300">각 → 우 → 궁 → 치</p>
+              <p class="text-sm text-rose-300 font-bold">
+                ⚠️ 함정 주의: 가야금 5음계 숫자로 바꾼 뒤,<br/>
+                반드시 <strong>뒤에서부터 거꾸로(역순)</strong> 입력하세요!
+              </p>
+            </div>
+          `);
+          break;
+
+        case 'gc_box':
+          if (gameState.solvedRooms.includes('gichan')) {
+            setLog('산조 비법 보관함', '이미 열려 있다. 트로트센터 초대권과 월출 석판 ③을 챙겼다.', '🔓');
+            return;
+          }
+          openTextLockModal({
+            title: '가야금 산조 비법 보관함',
+            prompt: '악보의 4개 음을 숫자로 바꾼 뒤 역순으로 입력한 4자리 숫자를 입력하세요.',
+            placeholder: '숫자 4자리',
+            answer: '4153',
+            isNumber: true,
+            onSuccess: () => {
+              markRoomSolved('gichan');
+              addItem('pass_trot');
+              addItem('relic_3');
+              unlockRoom('trot');
+              showToast('트로트센터 초대권 & 월출 석판 ③ [0] 획득!');
+              setLog('기찬랜드 돌파!', '[트로트센터 초대권]과 [월출 석판 ③]을 얻었다! 한국트로트가요센터로 이동하자.', '🎉');
+              renderScene(false);
+            }
+          });
+          break;
+
+        /* ==================== 7. 한국트로트가요센터 ==================== */
+        case 'tr_jukebox':
+          setLog('레트로 주크박스', '하춘화 선생님의 영암 아리랑 반주와 함께 빈칸 힌트가 흘러나온다!', '🎶');
+          openModal('주크박스: 영암 아리랑 힌트', '🎶', `
+            <div class="bg-fuchsia-950/60 border border-pink-400/50 rounded-2xl p-4 space-y-2 text-sm leading-relaxed">
+              <p class="text-pink-300 font-bold">🎵 "달이 뜬다 달이 뜬다 ~"</p>
+              <p>• <strong>[ ① ]</strong>: 영암을 대표하는 호남의 명산</p>
+              <p>• <strong>[ ② ]</strong>: 그 산에서 가장 높은 해발 809m 봉우리</p>
+              <p>• <strong>[ ③ ]</strong>: 음력 15일에 밤하늘에 둥글게 뜨는 달</p>
+            </div>
+          `);
+          break;
+
+        case 'tr_monument':
+          setLog('영암 아리랑 노래비', '빈칸 ①, ②, ③에 들어갈 노랫말을 명예의 함에서 순서대로 고르면 된다.', '🎤');
+          openModal('영암 아리랑 노래비', '🎤', `
+            <div class="bg-slate-800 border border-pink-500/40 rounded-2xl p-5 text-center space-y-2">
+              <p class="text-lg font-bold text-white">"달이 뜬다 달이 뜬다"</p>
+              <p class="text-xl font-black text-amber-300">"[ ① ] [ ② ]에 [ ③ ]이 뜬다"</p>
+              <p class="text-xs text-slate-400 pt-1">오른쪽 명예의 함에서 정확한 3단어를 순서대로 선택하세요.</p>
+            </div>
+          `);
+          break;
+
+        case 'tr_box':
+          if (gameState.solvedRooms.includes('trot')) {
+            setLog('트로트 명예의 함', '이미 열려 있다. 독천거리 식권과 월출 석판 ④를 챙겼다.', '🔓');
+            return;
+          }
+          openLyricSequenceModal();
+          break;
+
+        /* ==================== 8. 독천 낙지·미식거리 ==================== */
+        case 'fd_menu':
+          setLog('독천 맛집 메뉴판', '갈낙탕, 매력한우 육회, 무화과 에이드 등 영암 별미 가격이 적혀 있다!', '🐙');
+          openModal('독천 낙지·한우 거리 가격표', '🐙', `
+            <div class="space-y-2 text-sm">
+              <div class="p-2.5 rounded-xl bg-rose-950/60 border border-rose-500/40 flex justify-between"><span>🐙 독천 갈낙탕</span><strong class="text-amber-300">22,000원</strong></div>
+              <div class="p-2.5 rounded-xl bg-slate-800 flex justify-between"><span>🍲 낙지연포탕</span><strong class="text-amber-300">18,000원</strong></div>
+              <div class="p-2.5 rounded-xl bg-slate-800 flex justify-between"><span>🥩 영암 매력한우 육회</span><strong class="text-amber-300">35,000원</strong></div>
+              <div class="p-2.5 rounded-xl bg-purple-950/60 border border-purple-500/40 flex justify-between"><span>🟣 영암 무화과 에이드</span><strong class="text-purple-300">6,000원</strong></div>
+              <div class="p-2.5 rounded-xl bg-slate-800 flex justify-between"><span>🍚 달마지쌀 공기밥</span><strong class="text-amber-300">2,000원</strong></div>
+            </div>
+          `);
+          break;
+
+        case 'fd_table':
+          setLog('먹방 테이블', '먹방 유튜버가 해치운 빈 그릇들과 사장님의 영수증 메모가 놓여 있다!', '🍽️');
+          openModal('먹방 테이블 관찰 & 사장님 메모', '🍽️', `
+            <div class="space-y-3 text-sm">
+              <div class="bg-slate-800 p-3.5 rounded-xl space-y-1.5">
+                <p class="font-bold text-sky-300">👀 테이블 위 먹은 흔적</p>
+                <p>• 독천 갈낙탕: <strong>2그릇 완뚝!</strong></p>
+                <p>• 영암 매력한우 육회: <strong>1접시 깔끔하게 비움!</strong></p>
+                <p>• 영암 무화과 에이드: <strong>2잔 다 마심!</strong></p>
+                <p>• 달마지쌀 공기밥: <strong>1공기 추가!</strong></p>
+                <p>• 서비스 영암 무화과 바구니: <strong>총 12개</strong></p>
+              </div>
+              <p class="text-amber-300 text-xs bg-amber-950/50 border border-amber-500/40 p-3 rounded-xl leading-relaxed">
+                📝 사장님 메모:<br/>
+                "금고 4자리 비밀번호 = <strong>[총 식사 금액에서 뒤의 '000'을 뺀 두 자리]</strong> 와 <strong>[서비스 무화과 개수 × 2]</strong> 를 순서대로 이어 붙인 숫자!"
+              </p>
+            </div>
+          `);
+          break;
+
+        case 'fd_safe':
+          if (gameState.solvedRooms.includes('food')) {
+            setLog('독천 맛집 금고', '이미 열려 있다. F1 패독 패스와 영암 무화과잼을 챙겼다!', '🔓');
+            return;
+          }
+          openTextLockModal({
+            title: '독천 맛집 카운터 금고',
+            prompt: '사장님 메모 규칙대로 계산한 4자리 숫자를 입력하세요.',
+            placeholder: '숫자 4자리',
+            answer: '9324',
+            isNumber: true,
+            onSuccess: () => {
+              markRoomSolved('food');
+              addItem('pass_kic');
+              addItem('fig_jam');
+              unlockRoom('kic');
+              showToast('F1 패독 패스 & 영암 무화과잼 획득!');
+              setLog('독천 미식거리 돌파!', '[F1 패독 패스]와 보너스 [영암 무화과잼]을 얻었다! 이제 영암 국제자동차경주장으로 질주하자!', '🎉');
+              renderScene(false);
+            }
+          });
+          break;
+
+        /* ==================== 9. 영암국제자동차경주장 (KIC) ==================== */
+        case 'kc_helmet':
+          setLog('부스터 변속 메모', '4단어의 첫 글자를 알파벳 다음 글자(+1)로 변속하라는 규칙이 적혀 있다!', '🏎️');
+          openModal('드라이버 부스터 변속(+1) 메모', '🏎️', `
+            <div class="bg-slate-950 border border-sky-400/50 rounded-2xl p-4 space-y-2 text-center text-sm">
+              <p class="text-amber-300 font-bold">GEAR UP (+1 SHIFT)</p>
+              <p class="text-slate-200 leading-relaxed">
+                피트 전광판에 적힌 <strong>영문 4단어의 첫 글자</strong>를 순서대로 뽑은 뒤,<br/>
+                각 글자를 <strong>알파벳 순서상 한 칸 뒤(+1)</strong>로 변속해 입력하라!
+              </p>
+              <p class="font-mono text-xs text-sky-300 pt-1">예: A → B, C → D, Y → Z, Z → A</p>
+            </div>
+          `);
+          break;
+
+        case 'kc_monitor':
+          setLog('F1 피트 전광판', 'KOREA INTERNATIONAL CIRCUIT YEONGAM 이라고 선명하게 빛나고 있다.', '🏁');
+          openModal('영암 국제자동차경주장(KIC) 전광판', '🏁', `
+            <div class="bg-slate-950 border border-rose-500/50 rounded-2xl p-5 text-center font-mono">
+              <p class="text-xs text-amber-300 mb-2">OFFICIAL CIRCUIT NAME (4 WORDS)</p>
+              <p class="text-lg font-black text-emerald-400 tracking-wider">KOREA INTERNATIONAL</p>
+              <p class="text-lg font-black text-emerald-400 tracking-wider">CIRCUIT YEONGAM</p>
+            </div>
+          `);
+          break;
+
+        case 'kc_terminal':
+          if (gameState.solvedRooms.includes('kic')) {
+            setLog('피트 제어 단말기', '이미 해제되어 천황봉 정상 열쇠를 챙겼다.', '🔓');
+            return;
+          }
+          openTextLockModal({
+            title: 'F1 피트 제어 단말기',
+            prompt: '부스터 변속(+1)이 적용된 영문 4자리 암호를 입력하세요.',
+            placeholder: '영문 4자리',
+            answer: 'LJDZ',
+            caseInsensitive: true,
+            onSuccess: () => {
+              markRoomSolved('kic');
+              addItem('pass_peak');
+              addItem('final_scroll');
+              unlockRoom('peak');
+              showToast('천황봉 정상 열쇠 & 해독서 획득!');
+              setLog('F1 경주장 돌파!', '드디어 마지막 목적지 [월출산 천황봉 정상]이 열렸다! 정상으로 올라가자!', '🎉');
+              renderScene(false);
+            }
+          });
+          break;
+
+        /* ==================== 10. 월출산 천황봉 정상 ==================== */
+        case 'pk_stone':
+          setLog('천황봉 정상석', '월출산 최고봉 천황봉의 높이를 뜻하는 4자리가 비어 있다.', '⛰️');
+          openModal('월출산 천황봉 정상석', '⛰️', `
+            <p class="text-slate-200 text-center leading-relaxed">
+              "호남의 소금강 월출산의 가장 높은 봉우리"<br/>
+              <strong class="text-2xl font-mono text-emerald-300 block my-3">[ ① ][ ② ][ ③ ][ ④ ] m</strong>
+              <span class="text-xs text-slate-400">지금까지 모은 월출 석판 조각 4개를 순서대로 조합해 결계를 해제하세요.</span>
+            </p>
+          `);
+          break;
+
+        case 'pk_shrine':
+          setLog('월출산 기(氣) 제단', '구름다리, 도기박물관, 기찬랜드, 트로트센터에서 모은 석판 조각 ①~④를 가방에서 확인하자!', '🪨');
+          openModal('월출산 기(氣)의 제단', '🪨', `
+            <div class="space-y-3 text-sm text-center text-slate-200">
+              <p class="font-bold text-emerald-300">"흩어졌던 영암의 기운이 모두 모였다!"</p>
+              <p>가방에 보관된 <strong>월출 석판 ①, ②, ③, ④</strong>를 순서대로 이어 붙인 4자리 숫자를 오른쪽 <strong>영암 탈출 결계</strong>에 입력하라!</p>
+            </div>
+          `);
+          break;
+
+        case 'pk_portal':
+          openTextLockModal({
+            title: '월출산 천황봉 최종 탈출 결계',
+            prompt: '월출 석판 ①~④를 조합한 최종 4자리 비밀번호를 입력하세요.',
+            placeholder: '비밀번호 4자리',
+            answer: '0809',
+            isNumber: true,
+            onSuccess: () => {
+              markRoomSolved('peak');
+              triggerVictory();
+            }
+          });
+          break;
+      }
+    }
+
+    /*************************************************************************
+     * 7. 퍼즐 전용 모달 (텍스트 자물쇠 / 방향 자물쇠 / 영암 아리랑 가사 퍼즐)
+     *************************************************************************/
+    function openTextLockModal({ title, prompt, placeholder, answer, isNumber = false, caseInsensitive = false, onSuccess }) {
+      openModal(title, '🔐', `
+        <div class="space-y-4">
+          <p class="text-slate-200 text-sm leading-relaxed">${prompt}</p>
+          <input
+            id="lock-input"
+            type="${isNumber ? 'tel' : 'text'}"
+            inputmode="${isNumber ? 'numeric' : 'text'}"
+            placeholder="${placeholder}"
+            autocomplete="off"
+            class="w-full px-4 py-3.5 rounded-xl bg-slate-950 border-2 border-slate-600 text-white text-center text-lg font-bold tracking-widest focus:outline-none focus:border-emerald-400"
+          />
+          <p id="lock-error-msg" class="text-xs text-rose-400 text-center h-4 font-semibold"></p>
+          <button id="lock-submit-btn" class="game-btn w-full py-3.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-400 text-slate-950 font-extrabold text-base">
+            잠금 해제하기
+          </button>
+        </div>
+      `);
+
+      const inputEl = document.getElementById('lock-input');
+      const submitBtn = document.getElementById('lock-submit-btn');
+      const errorEl = document.getElementById('lock-error-msg');
+      setTimeout(() => inputEl.focus(), 80);
+
+      const checkAnswer = () => {
+        let val = inputEl.value.trim().replace(/\s+/g, '');
+        let target = answer;
+        if (caseInsensitive) { val = val.toUpperCase(); target = target.toUpperCase(); }
+        if (val === target) {
+          SoundFX.playUnlock();
+          closeModal();
+          onSuccess();
+        } else {
+          SoundFX.playError();
+          errorEl.textContent = '❌ 암호가 틀렸습니다. 단서를 다시 꼼꼼히 확인해 보세요!';
+          const box = document.getElementById('modal-box');
+          box.classList.remove('shake');
+          void box.offsetWidth;
+          box.classList.add('shake');
+        }
+      };
+
+      submitBtn.addEventListener('click', checkAnswer);
+      inputEl.addEventListener('keydown', (e) => { if (e.key === 'Enter') checkAnswer(); });
+    }
+
+    // 구림마을 전용: 5단계 나침반 방향 자물쇠 (정답: ↑ → ↓ ← ↑)
+    function openDirectionLockModal() {
+      const correct = ['↑', '→', '↓', '←', '↑'];
+      let seq = [];
+
+      const renderDirModal = (errMsg = '') => {
+        const slots = [0, 1, 2, 3, 4].map(i => `
+          <div class="w-11 h-11 rounded-xl border-2 ${seq[i] ? 'border-emerald-400 bg-emerald-500/20 text-emerald-300' : 'border-slate-700 bg-slate-950 text-slate-600'} flex items-center justify-center text-xl font-black">
+            ${seq[i] || '•'}
+          </div>
+        `).join('');
+
+        openModal('구림마을 고문서함 (방향 자물쇠)', '🧭', `
+          <div class="space-y-4 text-center">
+            <p class="text-xs sm:text-sm text-slate-300">회사정 산책 메모의 5단계 이동 방향을 순서대로 누르세요.</p>
+            <div class="flex justify-center gap-2">${slots}</div>
+            <div class="grid grid-cols-3 gap-2 max-w-[200px] mx-auto pt-1">
+              <div></div>
+              <button data-dir="↑" class="dir-btn game-btn py-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xl font-black">↑</button>
+              <div></div>
+              <button data-dir="←" class="dir-btn game-btn py-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xl font-black">←</button>
+              <button data-dir="↓" class="dir-btn game-btn py-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xl font-black">↓</button>
+              <button data-dir="→" class="dir-btn game-btn py-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xl font-black">→</button>
+            </div>
+            <p class="text-xs text-rose-400 font-semibold h-4">${errMsg}</p>
+            <button id="dir-reset" class="w-full py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-xs font-bold text-slate-200">입력 초기화</button>
+          </div>
+        `);
+
+        document.querySelectorAll('.dir-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            SoundFX.playClick();
+            seq.push(btn.getAttribute('data-dir'));
+            if (seq.length === 5) {
+              if (seq.every((v, idx) => v === correct[idx])) {
+                SoundFX.playUnlock();
+                closeModal();
+                markRoomSolved('gurim');
+                addItem('pass_pottery');
+                unlockRoom('pottery');
+                showToast('도기박물관 열쇠 획득!');
+                setLog('구림마을 돌파!', '고문서함이 열리며 [도기박물관 열쇠]를 얻었다! 영암도기박물관으로 이동하자.', '🎉');
+                renderScene(false);
+              } else {
+                SoundFX.playError();
+                seq = [];
+                renderDirModal('❌ 방향이 틀렸습니다! 구림마을 지도와 산책 순서를 다시 확인하세요.');
+              }
+            } else {
+              renderDirModal();
+            }
+          });
+        });
+
+        document.getElementById('dir-reset').addEventListener('click', () => {
+          SoundFX.playClick();
+          seq = [];
+          renderDirModal();
+        });
+      };
+
+      renderDirModal();
+    }
+
+    // 한국트로트가요센터 전용: 영암 아리랑 가사 3단어 순서 선택
+    function openLyricSequenceModal() {
+      const choices = [
+        '무등산', '월출산', '지리산',
+        '구정봉', '천황봉', '향로봉',
+        '초승달', '반달', '보름달'
+      ];
+      const correctOrder = ['월출산', '천황봉', '보름달'];
+      let selected = [];
+
+      const renderLyric = (errMsg = '') => {
+        const slotHtml = [0, 1, 2].map(i => `
+          <div class="flex-1 py-2 px-1.5 rounded-xl border-2 ${selected[i] ? 'border-pink-400 bg-pink-950/60 text-pink-200' : 'border-slate-700 bg-slate-950 text-slate-500'} text-xs font-bold text-center">
+            ${selected[i] || `빈칸 ${i + 1}`}
+          </div>
+        `).join('');
+
+        const btnHtml = choices.map(word => {
+          const picked = selected.includes(word);
+          return `
+            <button data-word="${word}" class="lyric-choice game-btn py-2.5 px-1.5 rounded-xl text-xs sm:text-sm font-bold ${picked ? 'bg-pink-600 text-white opacity-60' : 'bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-600'}">
+              ${word}
+            </button>
+          `;
+        }).join('');
+
+        openModal('트로트 명예의 함 (영암 아리랑)', '🎤', `
+          <div class="space-y-3.5">
+            <p class="text-xs sm:text-sm text-slate-300 text-center">노래비 빈칸 ①, ②, ③에 들어갈 단어를 순서대로 선택하세요!</p>
+            <div class="flex gap-2">${slotHtml}</div>
+            <div class="grid grid-cols-3 gap-2">${btnHtml}</div>
+            <p class="text-xs text-center text-rose-400 font-semibold h-4">${errMsg}</p>
+            <button id="lyric-reset" class="w-full py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs font-bold">선택 초기화</button>
+          </div>
+        `);
+
+        document.querySelectorAll('.lyric-choice').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const word = btn.getAttribute('data-word');
+            if (selected.includes(word) || selected.length >= 3) return;
+            SoundFX.playClick();
+            selected.push(word);
+
+            if (selected.length === 3) {
+              if (selected.every((w, idx) => w === correctOrder[idx])) {
+                SoundFX.playUnlock();
+                closeModal();
+                markRoomSolved('trot');
+                addItem('pass_food');
+                addItem('relic_4');
+                unlockRoom('food');
+                showToast('독천거리 식권 & 월출 석판 ④ [9] 획득!');
+                setLog('트로트센터 돌파!', '[독천거리 식권]과 마지막 [월출 석판 ④]를 얻었다! 맛있는 냄새가 나는 독천 낙지거리로 가자!', '🎉');
+                renderScene(false);
+              } else {
+                SoundFX.playError();
+                selected = [];
+                renderLyric('❌ 노랫말이 틀렸습니다! 주크박스 힌트를 다시 들어보세요.');
+              }
+            } else {
+              renderLyric();
+            }
+          });
+        });
+
+        document.getElementById('lyric-reset').addEventListener('click', () => {
+          SoundFX.playClick();
+          selected = [];
+          renderLyric();
+        });
+      };
+
+      renderLyric();
+    }
+
+    /*************************************************************************
+     * 8. 인벤토리, 10대 명소 지도, 2회 제한 간접 힌트 시스템
+     *************************************************************************/
+    function renderInventory() {
+      const container = document.getElementById('inventory-list');
+      if (gameState.inventory.length === 0) {
+        container.innerHTML = '<span class="text-xs text-slate-500 italic">아직 획득한 아이템이 없습니다.</span>';
+        return;
+      }
+      container.innerHTML = gameState.inventory.map(id => {
+        const item = ITEMS_META[id];
+        return `
+          <button onclick="inspectItem('${id}')" class="game-btn px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-semibold text-slate-100 flex items-center gap-1">
+            <span>${item.icon}</span>
+            <span>${item.name}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function inspectItem(id) {
+      SoundFX.playClick();
+      const item = ITEMS_META[id];
+      openModal(item.name, item.icon, `
+        <div class="text-center space-y-3 py-2">
+          <div class="text-5xl">${item.icon}</div>
+          <p class="text-slate-200 leading-relaxed text-sm">${item.desc}</p>
+        </div>
+      `);
+    }
+
+    function renderRoomNav() {
+      const container = document.getElementById('room-nav-list');
+      container.innerHTML = ROOM_ORDER.map(roomId => {
+        const meta = ROOMS_META[roomId];
+        const isUnlocked = gameState.unlockedRooms.includes(roomId);
+        const isCurrent = gameState.currentRoom === roomId;
+        const isSolved = gameState.solvedRooms.includes(roomId);
+
+        let btnClass = 'bg-slate-950/60 border-slate-800 text-slate-600 cursor-not-allowed';
+        if (isCurrent) {
+          btnClass = 'bg-emerald-500/20 border-emerald-400 text-emerald-300 ring-2 ring-emerald-400/30';
+        } else if (isUnlocked) {
+          btnClass = 'bg-slate-800 hover:bg-slate-700 border-slate-600 text-slate-200 cursor-pointer';
+        }
+
+        return `
+          <button
+            onclick="moveToRoom('${roomId}')"
+            ${!isUnlocked ? 'disabled' : ''}
+            class="game-btn relative flex flex-col items-center justify-center py-1.5 px-1 rounded-xl border text-[11px] font-bold ${btnClass}"
+          >
+            <span class="text-sm mb-0.5">${isUnlocked ? meta.icon : '🔒'}</span>
+            <span class="truncate w-full text-center">${meta.short}</span>
+            ${isSolved ? '<span class="absolute -top-1 -right-1 text-[9px] bg-emerald-400 text-slate-950 rounded-full w-3.5 h-3.5 flex items-center justify-center font-black">✓</span>' : ''}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function moveToRoom(roomId) {
+      if (!gameState.unlockedRooms.includes(roomId)) return;
+      SoundFX.playClick();
+      gameState.currentRoom = roomId;
+      renderScene(true);
+      renderRoomNav();
+      setLog('명소 도착', `${ROOMS_META[roomId].name}에 도착했다. 화면을 좌우로 드래그해 구석구석 단서를 찾아보자.`, ROOMS_META[roomId].icon);
+    }
+
+    // 2회 제한 & 정답을 직접 알려주지 않는 간접 힌트
+    const SUBTLE_HINTS = {
+      bridge: '화면을 왼쪽 끝까지 드래그해 케이블 고정대 틈새를 확인하세요. 안내판의 높이(120)와 길이(52)를 공식에 대입하면 됩니다.',
+      wangin: '벚나무 아래 두루마리에 적힌 순서대로 비석의 천자문 한글 음을 읽으세요. 참고로 왼쪽 석등 뒤편에서 중요한 도구도 챙겨야 합니다!',
+      dogapsa: '왼쪽 범종각의 타종 공식에 중앙 해탈문 현판 뒷면의 숫자(국보 번호 및 한자 획수)를 차근차근 대입해 보세요.',
+      gurim: '지도의 위쪽이 북쪽(↑)입니다. 돌담길 입구에서 출발해 시계 방향으로 회사정→국암사→대동계사→상대포→입구로 돌아오는 화살표를 그려보세요.',
+      pottery: '왕인박사유적지 석등에서 얻은 특별한 도구가 필요합니다! 상단의 [UV] 버튼을 켜고 왼쪽 구림도기 항아리를 다시 살펴보세요.',
+      gichan: '가야금 5음계 표에서 각·우·궁·치에 해당하는 숫자를 찾은 뒤, 악보 아래의 빨간 경고문(역순!)을 절대 잊지 마세요.',
+      trot: '왼쪽 주크박스를 클릭해 힌트를 들어보세요. 영암의 명산, 가장 높은 봉우리, 음력 15일의 달 순서입니다.',
+      food: '먹방 테이블에서 실제로 시켜 먹은 메뉴들(갈낙탕 2, 육회 1, 무화과 에이드 2, 공기밥 1)의 합계만 계산한 뒤 사장님 메모 공식에 적용하세요.',
+      kic: '피트 전광판의 영문 4단어 각각의 첫 글자를 뽑은 뒤, 왼쪽 헬멧 메모의 +1 변속 규칙(다음 알파벳)을 적용해 보세요.',
+      peak: '지금까지 구름다리, 도기박물관, 기찬랜드, 트로트센터에서 모은 4개의 [월출 석판]을 가방에서 ①→②→③→④ 순서대로 확인해 보세요!'
+    };
+
+    function updateHintButtonUI() {
+      const label = document.getElementById('hint-btn-label');
+      const btn = document.getElementById('btn-hint');
+      label.textContent = `힌트 (${gameState.hintsRemaining}/${MAX_HINTS})`;
+      if (gameState.hintsRemaining <= 0) {
+        btn.classList.replace('bg-indigo-600', 'bg-slate-700');
+      } else {
+        btn.classList.replace('bg-slate-700', 'bg-indigo-600');
+      }
+    }
+
+    function handleHintClick() {
+      SoundFX.playClick();
+      const room = gameState.currentRoom;
+
+      if (gameState.revealedHints[room]) {
+        openModal(`${ROOMS_META[room].name} 힌트 (다시 보기)`, '💡', `
+          <div class="bg-indigo-950/70 border border-indigo-400/50 rounded-2xl p-4 text-sm text-indigo-100 leading-relaxed">
+            ${SUBTLE_HINTS[room]}
+          </div>
+          <p class="text-[11px] text-slate-400 mt-3 text-right">남은 힌트 기회: ${gameState.hintsRemaining} / ${MAX_HINTS}</p>
+        `);
+        return;
+      }
+
+      if (gameState.hintsRemaining <= 0) {
+        openModal('힌트를 모두 사용했습니다', '🚫', `
+          <p class="text-sm text-slate-300 text-center leading-relaxed py-2">
+            주어진 <strong>${MAX_HINTS}번의 힌트 기회</strong>를 모두 소진했습니다.<br/>
+            화면을 좌우로 끝까지 드래그하고, 가방 속 단서들을 다시 차분히 살펴보세요!
+          </p>
+        `);
+        return;
+      }
+
+      openModal('힌트를 사용하시겠습니까?', '💡', `
+        <div class="space-y-4 text-center">
+          <p class="text-sm text-slate-300 leading-relaxed">
+            남은 힌트 기회: <strong class="text-amber-300">${gameState.hintsRemaining}회</strong><br/>
+            <span class="text-xs text-slate-400">(정답을 직접 알려주지 않고 풀이 방향만 제시합니다)</span>
+          </p>
+          <div class="flex gap-2">
+            <button id="cancel-hint" class="game-btn flex-1 py-2.5 rounded-xl bg-slate-700 text-white font-bold text-sm">조금 더 고민하기</button>
+            <button id="confirm-hint" class="game-btn flex-1 py-2.5 rounded-xl bg-indigo-600 text-white font-bold text-sm">힌트 보기 (-1)</button>
+          </div>
+        </div>
+      `);
+
+      document.getElementById('cancel-hint').addEventListener('click', closeModal);
+      document.getElementById('confirm-hint').addEventListener('click', () => {
+        SoundFX.playClick();
+        gameState.hintsRemaining -= 1;
+        gameState.revealedHints[room] = true;
+        updateHintButtonUI();
+        openModal(`${ROOMS_META[room].name} 힌트`, '💡', `
+          <div class="bg-indigo-950/70 border border-indigo-400/50 rounded-2xl p-4 text-sm text-indigo-100 leading-relaxed">
+            ${SUBTLE_HINTS[room]}
+          </div>
+          <p class="text-[11px] text-slate-400 mt-3 text-right">남은 힌트 기회: ${gameState.hintsRemaining} / ${MAX_HINTS}</p>
+        `);
+      });
+    }
+
+    /*************************************************************************
+     * 9. 게임 시작, 승리, 리셋, 결과 복사
+     *************************************************************************/
+    function startGame() {
+      SoundFX.playUnlock();
+      const nameVal = document.getElementById('player-name-input').value.trim();
+      gameState = createInitialState();
+      if (nameVal) gameState.playerName = nameVal;
+      gameState.isPlaying = true;
+
+      document.getElementById('intro-screen').classList.add('hidden');
+      document.getElementById('ending-screen').classList.add('hidden');
+      document.getElementById('game-screen').classList.remove('hidden');
+
+      document.getElementById('btn-uv-toggle').classList.add('hidden');
+      document.getElementById('scene-wrapper').classList.remove('uv-active');
+      document.getElementById('uv-overlay').classList.add('hidden');
+      document.getElementById('uv-btn-label').textContent = 'UV 꺼짐';
+
+      document.getElementById('hud-timer').textContent = '00:00';
+      document.getElementById('hud-progress').textContent = `0 / ${ROOM_ORDER.length}`;
+      updateHintButtonUI();
+
+      renderScene(true);
+      renderInventory();
+      renderRoomNav();
+      setLog('영암 대탈출 시작!', '안개 낀 월출산 구름다리다. 화면을 좌우로 드래그해 숨겨진 단서를 찾아보자!', '🌉');
+
+      clearInterval(gameState.timerInterval);
+      gameState.timerInterval = setInterval(() => {
+        if (!gameState.isPlaying) return;
+        gameState.elapsedSeconds += 1;
+        document.getElementById('hud-timer').textContent = formatTime(gameState.elapsedSeconds);
+      }, 1000);
+    }
+
+    function triggerVictory() {
+      gameState.isPlaying = false;
+      clearInterval(gameState.timerInterval);
+      SoundFX.playVictory();
+
+      const hintsUsed = MAX_HINTS - gameState.hintsRemaining;
+      const timeStr = formatTime(gameState.elapsedSeconds);
+      let rank = 'S+랭크 (영암 명예 홍보대사)';
+      if (hintsUsed >= 2 || gameState.elapsedSeconds > 900) {
+        rank = 'A랭크 (끈기 있는 영암 탐험가)';
+      } else if (hintsUsed === 1 || gameState.elapsedSeconds > 540) {
+        rank = 'S랭크 (월출산 명탐정)';
+      }
+
+      document.getElementById('end-player-name').textContent = gameState.playerName;
+      document.getElementById('end-clear-time').textContent = timeStr;
+      document.getElementById('end-rank').textContent = rank;
+      document.getElementById('copy-feedback').textContent = '';
+
+      document.getElementById('game-screen').classList.add('hidden');
+      document.getElementById('ending-screen').classList.remove('hidden');
+    }
+
+    function confirmResetModal() {
+      SoundFX.playClick();
+      openModal('처음부터 다시 할까요?', '🔄', `
+        <div class="space-y-4 text-center">
+          <p class="text-sm text-slate-300">현재 진행 상황과 타이머가 초기화됩니다.</p>
+          <div class="flex gap-2">
+            <button id="cancel-reset" class="game-btn flex-1 py-2.5 rounded-xl bg-slate-700 text-white font-bold text-sm">계속하기</button>
+            <button id="do-reset" class="game-btn flex-1 py-2.5 rounded-xl bg-rose-600 text-white font-bold text-sm">처음으로</button>
+          </div>
+        </div>
+      `);
+      document.getElementById('cancel-reset').addEventListener('click', closeModal);
+      document.getElementById('do-reset').addEventListener('click', () => {
+        closeModal();
+        clearInterval(gameState.timerInterval);
+        gameState.isPlaying = false;
+        document.getElementById('game-screen').classList.add('hidden');
+        document.getElementById('ending-screen').classList.add('hidden');
+        document.getElementById('intro-screen').classList.remove('hidden');
+      });
+    }
+
+    function copyResultText() {
+      SoundFX.playClick();
+      const hintsUsed = MAX_HINTS - gameState.hintsRemaining;
+      const timeStr = document.getElementById('end-clear-time').textContent;
+      const rank = document.getElementById('end-rank').textContent;
+      const text = `🏔️ [영암 대탈출: 관광명소 10단계 하드모드] 탈출 성공!\n👤 탐험가: ${gameState.playerName}\n⏱️ 기록: ${timeStr} (힌트 ${hintsUsed}/${MAX_HINTS}회 사용)\n🏆 등급: ${rank}\n월출산 구름다리부터 천황봉까지 영암 10대 명소 방탈출에 도전해 봐!`;
+
+      try {
+        const tempArea = document.createElement('textarea');
+        tempArea.value = text;
+        tempArea.style.position = 'fixed';
+        tempArea.style.opacity = '0';
+        document.body.appendChild(tempArea);
+        tempArea.select();
+        document.execCommand('copy');
+        document.body.removeChild(tempArea);
+        document.getElementById('copy-feedback').textContent = '✅ 클립보드에 복사되었습니다! 친구들에게 공유해 보세요.';
+      } catch (e) {
+        document.getElementById('copy-feedback').textContent = '⚠️ 자동 복사에 실패했습니다. 화면을 캡처해서 공유해 주세요!';
+      }
+    }
+
+    /*************************************************************************
+     * 10. 초기화
+     *************************************************************************/
+    window.onload = function () {
+      Camera.initEvents();
+
+      document.getElementById('start-game-btn').addEventListener('click', startGame);
+      document.getElementById('btn-hint').addEventListener('click', handleHintClick);
+      document.getElementById('btn-uv-toggle').addEventListener('click', toggleUV);
+      document.getElementById('btn-reset').addEventListener('click', confirmResetModal);
+      document.getElementById('modal-close-btn').addEventListener('click', closeModal);
+      document.getElementById('btn-copy-result').addEventListener('click', copyResultText);
+      document.getElementById('btn-replay').addEventListener('click', () => {
+        document.getElementById('ending-screen').classList.add('hidden');
+        document.getElementById('intro-screen').classList.remove('hidden');
+      });
+
+      document.getElementById('btn-sound').addEventListener('click', (e) => {
+        SoundFX.enabled = !SoundFX.enabled;
+        e.currentTarget.textContent = SoundFX.enabled ? '🔊' : '🔇';
+        if (SoundFX.enabled) SoundFX.playClick();
+      });
+
+      document.getElementById('modal-overlay').addEventListener('click', (e) => {
+        if (e.target.id === 'modal-overlay') closeModal();
+      });
+    };
+  </script>
+</body>
+</html>
